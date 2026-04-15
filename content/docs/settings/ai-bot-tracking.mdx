@@ -1,0 +1,220 @@
+---
+title: AI Bot Tracking 設定
+description: 對齊 `settings/ai-bot-tracking` 與 `settings/ai-bot-tracking/:method` 的實際三步驟流程、方法比較與驗證方式
+---
+
+## 這頁不是報表，而是安裝與驗證入口
+
+`AI Bot Tracking Settings` 是品牌層級的安裝頁，實際路由有兩種：
+
+- `/{portalId}/{brandSlug}/settings/ai-bot-tracking`
+- `/{portalId}/{brandSlug}/settings/ai-bot-tracking/:method`
+
+它負責的事情只有三類：
+
+1. 建立 tracking API key
+2. 選擇安裝方式
+3. 驗證資料是否真的開始進來
+
+所以如果你是想看 crawler、AI referrer、GEO 或 citation 分析，應該去 [AI Bot Tracking 報表](/docs/ai-tracking)。如果你現在的問題是「為什麼報表沒資料」，才回這頁。
+
+## 這頁的整體結構
+
+目前頁面自上而下分成五塊：
+
+| 區塊 | 作用 |
+|------|------|
+| Header | 顯示標題；當頁面判定已有啟用狀態時，右上會出現 tracking badge |
+| Intro Card | 說明功能用途；若已有追蹤狀態，會直接提供連回報表的入口 |
+| Step 1 | 管理 tracking API key |
+| Step 2 | 選擇 Cloudflare Worker / Generic / CDN API 三種方法 |
+| Step 3 | 用 `curl`、報表連結與欄位檢查做驗證 |
+| FAQ | 補充常見問題 |
+
+## 一開始可能遇到的三種狀態
+
+### Loading
+
+頁面會先讀 API key 與 CDN integration 狀態，這段時間只會看到 loading state。
+
+### Error
+
+若資料讀取失敗，畫面會改成錯誤 banner，並提供 retry 動作。
+
+### Ready
+
+載入成功後，才會看到完整三步驟頁面。
+
+## Step 1：Tracking API Key
+
+這一段對應 `TrackingApiKeyCard`，是所有安裝方法的共同前提。
+
+### 你在這裡會看到什麼
+
+- 是否已有 key
+- key 後四碼
+- 建立時間
+- 是否有權限管理 key
+- 使用量摘要
+
+### 使用量摘要不是裝飾資訊
+
+目前這張卡會額外提供 usage 查詢能力，方便你看：
+
+- `totalRequests`
+- `uniqueDays`
+- `avgPerDay`
+- `byProvider`
+
+所以 Step 1 不只是「產一把 key」，也是之後排查追蹤量時的第一個檢查點。
+
+### 什麼時候要回來 Step 1
+
+- 第一次安裝
+- 想重新產生 key
+- 想確認最近是否真的有 request 打進來
+- 換整合方式，但想沿用或重發 key
+
+## Step 2：選擇追蹤方式
+
+這是整頁最核心的部分。頁面目前先用 `choose` 畫面讓你選方案，之後才進入方法細節頁。
+
+### 三種方法的定位
+
+| 方法 | 適合誰 | UI 位置 |
+|------|------|------|
+| `cloudflare-worker` | 已用 Cloudflare 管理流量，能在 edge 層處理請求的品牌 | 被標成 `Recommended` |
+| `generic` | 能自行修改網站 / server 程式碼的團隊 | 通用整合方式 |
+| `cdn-api` | 想讓 CDN provider API 協助同步規則的團隊 | 偏整合型管理 |
+
+### 頁面內建比較表，不需要自己猜
+
+目前 `choose` 畫面會直接顯示比較表，內容是：
+
+| 方法 | Coverage | Realtime | Difficulty |
+|------|------|------|------|
+| Cloudflare Worker | `100%` | Instant | Easy |
+| Generic | `~95%` | Instant | Medium |
+| CDN API | `~60%` | Hourly | Easy |
+
+也就是說，UI 已經明確告訴你目前產品怎麼看待這三條路，不是三個完全等價的選項。
+
+## 選了方法之後，URL 會切到方法子路由
+
+當你點選某個方法後，頁面不只是展開卡片，而是會進到方法子路由：
+
+- `.../settings/ai-bot-tracking/cloudflare-worker`
+- `.../settings/ai-bot-tracking/generic`
+- `.../settings/ai-bot-tracking/cdn-api`
+
+此時 Step 2 會切成 tabs，讓你在三種方法間來回切換，不必重新回首頁選一次。
+
+### Cloudflare Worker
+
+這個 tab 會顯示 `CloudflareWorkerCard`。如果你已經在 Cloudflare 邊緣層處理流量，這通常會是最直接的方式。
+
+### Generic
+
+這個 tab 會顯示 `GenericIntegrationCard`。如果你的團隊可自行插入程式碼，但不一定要走特定 CDN 生態，這通常是比較彈性的方案。
+
+### CDN API
+
+這個 tab 會顯示 `CdnIntegrationCard`，而且不是單純說明卡。它支援：
+
+- 查看既有 CDN integrations
+- 儲存整合設定
+- 測試整合
+- 刪除整合
+- 重新同步 integration
+
+所以如果你是走 CDN API，真正的管理工作都會集中在這個 tab。
+
+## Header 與成功狀態怎麼判定
+
+目前頁面會用 `hasActiveIntegration` 決定是否顯示 tracking badge 與成功提示。這個狀態在目前 UI 中的判定方式是：
+
+- 已有 tracking API key，或
+- CDN integration 中存在 `active` 狀態
+
+這是目前頁面實作上的判斷方式，所以你有時會看到頁面已經顯示啟用狀態，但仍然值得再做一次 Step 3 驗證。
+
+## Step 3：Verification 才是安裝完成的真正終點
+
+這一段目前不是一句提示，而是一個明確的三步驗證卡。
+
+### 驗證步驟 1：模擬請求
+
+頁面會直接給你 `curl` 範例。這是最快確認 request 是否打得進來的方法。
+
+### 驗證步驟 2：回報表看資料
+
+畫面會提供直達 [AI Bot Tracking 報表](/docs/ai-tracking) 的連結，讓你回去檢查是否真的開始出現資料。
+
+### 驗證步驟 3：確認來源欄位
+
+頁面會提醒你去檢查像 `tracking_method` 這類來源欄位，確認數據不是進來了但來源錯置。
+
+### 成功 banner 代表什麼
+
+當頁面判定已有啟用狀態時，Step 3 下方還會額外出現 success banner，並附帶回報表的快捷入口。
+
+## 三條最常見工作流
+
+### 工作流 A：第一次安裝
+
+1. 在 Step 1 產生 tracking API key
+2. 在 Step 2 選一種整合方法
+3. 依方法完成安裝
+4. 跑 Step 3 驗證
+5. 回 [AI Bot Tracking 報表](/docs/ai-tracking) 看是否開始收數
+
+### 工作流 B：換安裝方式
+
+1. 保留或重發 tracking key
+2. 切換到新的方法 tab
+3. 重新測試與同步
+4. 再跑一次 Step 3 驗證
+
+### 工作流 C：排查為什麼報表沒有資料
+
+1. 先確認 Step 1 是否已有 key
+2. 再看 Step 2 的方法狀態
+3. 用 Step 3 的 `curl` 測一次
+4. 回報表檢查 `tracking_method` 與最近資料
+
+## 和其他文件怎麼分工
+
+| 文件 | 最適合處理的問題 |
+|------|------|
+| [AI Bot Tracking 報表](/docs/ai-tracking) | 已經有資料後，怎麼解讀 crawler / referrer / GEO / citation |
+| 本頁 | 還在安裝、切換方法、驗證是否收數、排查沒資料 |
+| [整合設定](/docs/integrations) | 其他 Analytics、Publishing、Tracking 類整合 |
+
+## 常見問題
+
+### 我只想看報表，平常需要一直回這頁嗎？
+
+不一定。平常報表正常就可以直接看 [AI Bot Tracking](/docs/ai-tracking)。只有安裝、重裝、換方法或排查沒數據時，才需要回來。
+
+### 為什麼 Cloudflare Worker 會被標成推薦？
+
+因為目前 UI 在 `choose` 畫面就把它標成 `Recommended`，而且比較表也給它最高 coverage 與即時性。
+
+### `AI Bot Tracking 設定` 和 `AI Bot Tracking 報表` 是同一頁嗎？
+
+不是。
+
+- `settings/ai-bot-tracking`：安裝、key、方法、驗證
+- `ai-tracking`：實際看分析結果
+
+### 已經有 badge，還需要做驗證嗎？
+
+建議還是要。因為目前 badge 判斷以頁面狀態為主，不等於你已經完整確認資料流進報表。
+
+## 下一步
+
+<Cards>
+  <Card title="AI Bot Tracking 報表" href="/docs/ai-tracking" />
+  <Card title="整合設定" href="/docs/integrations" />
+  <Card title="設定中心" href="/docs/settings" />
+</Cards>

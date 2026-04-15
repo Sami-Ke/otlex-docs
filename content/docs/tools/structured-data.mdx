@@ -1,0 +1,273 @@
+---
+title: 結構化資料分析
+description: 對齊 `tools/structured-data` 的實際畫面，說明全站 Schema 覆蓋率、頁面列表篩選、展開生成面板與 FAQ CTA
+---
+
+## 這個工具實際在做什麼？
+
+`Structured Data` 不是 FAQ 產生器，也不是單一頁面的 schema 表單。  
+它的定位是：
+
+1. 先盤點品牌目前哪些頁面已有 schema
+2. 找出完全沒有 schema 的頁面
+3. 依單頁 URL 直接產生 JSON-LD 草稿
+
+所以它是一個「**全站盤點 + 單頁補洞**」工具。
+
+<Callout type="info">
+  如果你要的是直接編寫 FAQ 問答並拿到 FAQPage JSON-LD，請看 [FAQ Schema](/docs/tools/faq-schema)。本頁更偏向站級覆蓋率與單頁修補入口。
+</Callout>
+
+## 路由與前置條件
+
+這頁位於品牌範圍路由：
+
+```txt
+/{portalId}/{brandSlug}/tools/structured-data
+```
+
+使用前最好已具備：
+
+| 條件 | 原因 |
+| --- | --- |
+| 已選定品牌 | 全部統計都綁在品牌 ID |
+| 品牌已有頁面資料 | 沒有頁面清單就不會有覆蓋率分析 |
+| 最好做過爬取 / 分析 | `structure score` 與 type 分布才有參考價值 |
+
+## 這頁有哪些狀態？
+
+### 狀態 A：品牌載入中
+
+如果 brand context 仍在初始化，頁面只顯示 loading state 與頁首。
+
+### 狀態 B：沒有 active brand
+
+若目前沒有 active brand，頁面會顯示 no-brand empty state，不會出現空表格。
+
+### 狀態 C：品牌有資料，但 schema overview 為空
+
+如果品牌存在，但目前沒有任何 schema overview 資料，頁面會顯示 empty state。
+
+### 狀態 D：正常分析狀態
+
+正常情況下，頁面會顯示：
+
+- 四張統計卡
+- 左側頁面列表卡
+- 右側 schema type 分布
+- 條件式 FAQ CTA
+
+## 頁面骨架怎麼讀？
+
+正常狀態下，主要分成兩欄：
+
+| 區塊 | 內容 |
+| --- | --- |
+| 左欄 | 頁面列表、filter chips、逐頁展開生成面板 |
+| 右欄 | Schema type 分布卡、FAQ CTA |
+
+在這兩欄之上，會先出現四張摘要卡。
+
+## 四張統計卡代表什麼？
+
+| 卡片 | 代表意義 |
+| --- | --- |
+| `總頁面數` | 納入這次 overview 的頁面總數 |
+| `已有 Schema` | 至少有 JSON-LD 或 Microdata 的頁面數 |
+| `缺少 Schema` | 完全沒有 schema 的頁面數 |
+| `平均結構分數` | 全站平均 `structure score`，顯示為 `/100` |
+
+### `已有 Schema` 的判定方式
+
+這裡不是只看 JSON-LD。  
+目前邏輯是：
+
+- 有 `JSON-LD`
+- 或有 `Microdata`
+
+任一成立，就會算進 `已有 Schema`。
+
+### 這四張卡最常怎麼用？
+
+- 想看整體覆蓋率時，先看 `已有 Schema`
+- 想排修補優先序時，先看 `缺少 Schema`
+- 想判斷全站品質是否偏弱時，再看 `平均結構分數`
+
+## 左欄：頁面列表怎麼用？
+
+### 列表上方不是 dropdown，而是 filter chips
+
+目前清單上方有三個 filter chips：
+
+- `All`
+- `With Schema`
+- `Without Schema`
+
+如果你現在的目標是補洞，通常先切到 `Without Schema` 最有效率。
+
+### 如果套了 filter 後沒有結果會怎樣？
+
+頁面會顯示 filtered empty state，並提供 `Refresh` 按鈕重新抓資料。
+
+這代表：
+
+- 空結果不一定是錯誤
+- 可能只是目前這個篩選條件下沒有任何頁面
+
+## 每一列頁面會顯示哪些資訊？
+
+每列至少會包含：
+
+- schema status icon
+- 頁面標題
+- 外部連結圖示
+- 縮短後的 URL path
+- schema type badges
+- `structure score`
+
+### 哪些列會被特別標示？
+
+如果某頁完全沒有 schema，該列會套上提醒底色，方便你快速辨識優先補洞頁。
+
+### `structure score` 要怎麼解讀？
+
+它不是「是否存在 schema」的布林值，而是結構完整度的分數。  
+因此常見情況是：
+
+- 已有 schema，但分數仍不高
+- 沒有 schema，分數通常也會偏低
+
+所以分數更適合拿來排序與複核，不是拿來替代存在性判斷。
+
+## 展開某一列後會發生什麼？
+
+點開某列後，底部會展開 **Generate Panel**。
+
+這個 panel 不是靜態說明，而是可直接執行生成。
+
+### Generate Panel 目前提供什麼？
+
+- `Generate` 按鈕
+- 生成中狀態
+- 生成完成後的 JSON-LD 預覽
+- `Copy Script` 按鈕
+
+### 生成流程實際怎麼走？
+
+1. 系統先根據 URL 推估 schema type
+2. 以品牌 ID、頁面 URL、推估類型發送生成請求
+3. 成功後把 JSON-LD 顯示在 panel 裡
+4. 你可以一鍵複製成 `<script type="application/ld+json">...</script>` 格式
+
+### 一個重要細節
+
+畫面中看到的是原始 JSON-LD。  
+但複製按鈕實際複製的是**已包成 `<script>` 標籤**的版本，方便你直接貼回網站。
+
+## 右欄：Schema Type Chart 怎麼看？
+
+右側圖表會把目前偵測到的 schema type 分布依數量排序。
+
+它最適合回答：
+
+- 哪些類型已經很多
+- 哪些類型很少或幾乎沒有
+- 是否整站只集中在少數 schema type
+
+每一列目前會顯示：
+
+- type badge
+- 比例條
+- count 數值
+
+## FAQ CTA 什麼時候會出現？
+
+`FAQ Schema` CTA 並不是固定顯示。  
+目前邏輯是：
+
+- 如果 `schemaTypeDistribution` 中**沒有 `FAQPage`**
+- 右欄才會出現 FAQ CTA
+
+CTA 點擊後會導向：
+
+```txt
+/tools/faq-schema?source=structured-data
+```
+
+因此如果你現在看不到 CTA，通常不是功能壞掉，而是因為目前資料裡已經有 `FAQPage`。
+
+## 這頁最適合處理哪類問題？
+
+| 你的需求 | 建議做法 |
+| --- | --- |
+| 想快速知道全站 schema 覆蓋率 | 先看四張統計卡 |
+| 想找出最值得優先補的頁面 | 切到 `Without Schema` |
+| 想幫單一頁先產出 schema 草稿 | 展開該列，用 Generate Panel |
+| 想判斷 FAQ 是否值得補 | 先看 type 分布與 FAQ CTA |
+
+## 建議工作流
+
+### 工作流 A：先盤點全站，再補洞
+
+1. 先看四張統計卡
+2. 再看右側 schema type 分布
+3. 切到 `Without Schema`
+4. 找出優先頁面
+5. 逐頁展開 Generate Panel
+6. 把複製出的 `<script>` 實作回網站
+
+### 工作流 B：從其他模組發現問題後回來修
+
+1. 在 [SEO 審查](/docs/seo-audit) 或 [AI Readiness](/docs/ai-readiness) 找到 schema 問題頁
+2. 回本頁找到同 URL
+3. 展開 Generate Panel
+4. 生成 JSON-LD 草稿並回網站實作
+
+### 工作流 C：檢查 FAQ 缺口
+
+1. 看右欄是否缺 `FAQPage`
+2. 若缺，再判斷哪些頁值得做 FAQ
+3. 從 CTA 跳去 [FAQ Schema](/docs/tools/faq-schema)
+
+## 這頁的邊界
+
+### 它不會自動發佈 schema 到網站
+
+本頁負責的是盤點、辨識與產生草稿。  
+真正上線仍要你把結果貼到 CMS、模板或前端程式碼裡。
+
+### 它不是完整的 schema 編輯器
+
+這裡更像是「快速生成入口」，不是提供每個欄位逐格調整的 JSON-LD builder。
+
+### 生成內容仍建議人工複核
+
+特別是以下情境：
+
+- Product / Article 類型的必填欄位
+- FAQ 是否真的存在於頁面內容
+- Breadcrumb / Organization 是否符合真實站點結構
+
+## 常見問題
+
+### 為什麼某頁明明已有 schema，分數還是不高？
+
+因為「有 schema」不代表「schema 完整、對題且與內容一致」。  
+常見原因包括欄位不足、類型不對、或頁面內容與 schema 不匹配。
+
+### 沒看到 FAQ CTA，是不是功能有問題？
+
+通常不是。多半是目前分布裡已經有 `FAQPage`，因此 CTA 被隱藏。
+
+### 點 `Generate` 後產生失敗怎麼辦？
+
+先確認該頁 URL 是否有效，再重試一次。若仍失敗，通常要回頭檢查品牌資料或該頁是否具備足夠內容讓系統推估類型。
+
+## 下一步
+
+<Cards>
+  <Card title="FAQ Schema" href="/docs/tools/faq-schema" />
+  <Card title="AI Readiness" href="/docs/ai-readiness" />
+  <Card title="SEO 審查" href="/docs/seo-audit" />
+  <Card title="內容地圖" href="/docs/content-map" />
+</Cards>

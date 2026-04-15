@@ -1,39 +1,255 @@
 ---
 title: AI 內容生成
-description: 使用 AI 產生高品質、SEO 優化的內容，並符合你的品牌風格
+description: 對齊 Topics、Generation 與文章編輯器的實際 route 與 UI，說明從主題到發布的完整內容產線
 ---
 
-## 這裡能做什麼（以目前 App 介面為準）
+## 先把這條產線分成三個頁面理解
 
-Otlex 的「AI 內容生成」是一套從主題到文章、再到發佈/匯出的工作流程。文件內容會盡量跟著實際功能走，避免宣稱尚未上線的能力。
+Otlex 的「AI 內容生成」目前不是一個單頁功能，而是由三個主要 route 組成：
 
-| 模組 | 你可以做什麼 |
-|-----|-------------|
-| **主題（Topics）** | 調整主題生成設定、檢視已生成主題、內容策略規劃、做競品內容差距分析（Gap analysis） |
-| **文章生成（Generation）** | 以主題為中心建立文章生成條件，並透過背景任務產生文章草稿；含生成設定、已生成文章列表、內容表現分析 |
-| **文章編輯器** | 富文字/HTML 編輯、插入圖片、選取文字請 AI 改寫、內部連結建議、註解與協作、歷史版本與重新生成 |
-| **自動發佈** | 設定自動發佈排程、CMS 目標地址整合，可一次安排多篇文章的發佈時間 |
-| **發佈／匯出** | 複製 HTML/Markdown；或依「整合設定」發佈到 WordPress/Webflow（Shopify UI 即將開放），Notion/Google Docs 依模式可能是臨時匯出或純文字寫入；亦支援 HTTP API 供外部工具呼叫 |
-| **社群貼文** | 在文章頁用「貼文助手」產生多平台貼文草稿（含 UTM）；在「社群運營」集中管理貼文、排程與平台帳號 |
+| 實際路由 | 角色 | 你在這裡會做什麼 |
+|------|------|------|
+| `/{portalId}/{brandSlug}/topics` | 主題規劃層 | 決定寫什麼、先做主題生成、看主題清單、整理內容策略 |
+| `/{portalId}/{brandSlug}/generation` | 文章生產層 | 建立文章生成設定、看已生成文章、切到內部連結工作台 |
+| `/{portalId}/{brandSlug}/generation/:articleId` | 文章編輯層 | 編輯正文、版本、FAQ、Publish、Social Posting、內連插入與註解協作 |
 
-## 典型流程
+如果你把這三層混在一起看，很容易誤會某個按鈕「怎麼不在這頁」。最簡單的記法是：
 
-```
-主題（Topics）→ 文章生成（Generation）→ 編輯/協作 → 發佈／匯出 或 自動發佈 → 社群貼文（可選）
+- `Topics` 決定「寫什麼」
+- `Generation` 決定「先怎麼生」
+- `Generation Article` 決定「怎麼修、怎麼送出去」
+
+## 整條內容產線地圖
+
+```text
+Opportunities / Keyword Research
+  -> Topics
+  -> Topic Detail
+  -> Generation
+  -> Generation Article
+  -> Publish / Export / Social Posting
 ```
 
 <Callout type="info">
-  內部連結相關功能可在「工具 > 內部連結」使用，文章編輯器內也可使用內連工具協助插入連結。
+  這一章主要描述 `Topics`、`Generation`、文章編輯器三個主頁。單篇操作示範請接著看 [生成你的第一篇文章](/docs/ai-content/create-article)。
 </Callout>
 
-## AI 額度（重要）
+## 第 1 層：Topics 頁在做什麼
 
-產生文章、重新生成、選取改寫、產生社群貼文等操作都會呼叫 AI 服務：
+`Topics` 頁目前有三個主要 tab：
 
-- 若你使用 **自備 API Key**：會消耗你的 API Key 額度
-- 若你使用 **系統方案**：會消耗方案內建的額度/點數
+| Tab | 實際用途 |
+|------|------|
+| `generation-settings` | 用頁面來源、關鍵字來源、權重設定去生成新主題 |
+| `generated-topics` | 看主題清單、搜尋、篩選、批次處理 |
+| `content-strategy` | 用內容策略區塊整理規劃方向 |
 
-（不同環境/權限的可用範圍與顯示文案，以 App 畫面為準。）
+### `generation-settings` 不是單純一顆按鈕
+
+這個 tab 目前由幾個段落組成：
+
+- `Trending Topics Panel`：若品牌有 GSC，可先把熱門查詢加入本次主題生成
+- `Page Selection Panel`：決定哪些頁面或內容來源要納入生成上下文
+- `Combined Keyword Selector`：同時整合 GSC 關鍵字與既有 topic keyword 來源
+- `Weight Configuration`：調整生成時的權重
+- `Generate Confirm Dialog`：真正按下生成前，會再用確認視窗提醒上下文與限制
+
+### `generated-topics` 是你的主題工作台
+
+這裡不是只列資料而已。實際上它是後續工作流的分流點：
+
+- 你可以從主題表直接搜尋與篩選
+- 你可以打開主題詳情頁做摘要 / 大綱整理
+- 你可以再從單一主題往文章生成前進
+
+### `content-strategy` 比較像規劃面板
+
+如果你還在決定主題方向，不想先進文章生成，這個 tab 比較適合先整理策略。
+
+## 第 2 層：Topic Detail 頁在做什麼
+
+`/{portalId}/{brandSlug}/topics/:topicId` 是 Topic 詳情頁。這頁的角色是把一個主題整理到可以拿去生成文章。
+
+### 這頁的主要區塊
+
+| 區塊 | 內容 |
+|------|------|
+| Header | 返回列表、前後主題切換、編輯、優化、生成文章、刪除、驗證搜尋量 |
+| 主內容區 | Summary、Outline 與其他主題內容 |
+| Sidebar | 關鍵字、相似主題、相似頁面與相關資訊 |
+| Dialog / Panel | Topic editor、article settings、rewrite snippet、topic optimization、grounding dialog |
+
+### 這頁很適合做哪些事
+
+- 先把主題摘要與大綱修順
+- 驗證搜尋量
+- 對單段內容做 AI 改寫
+- 開 article settings panel，確認生成文章前的條件
+- 在生成前先經過 grounding / 事實確認流程
+
+如果你的主題還很粗，先在這裡整理一次，後面文章通常會穩很多。
+
+## 第 3 層：Generation 總覽頁在做什麼
+
+`Generation` 首頁目前分成兩段畫面：
+
+1. **Quick Start Hub 第一屏**
+2. **正式 tab 區第二屏**
+
+### Quick Start Hub 第一屏
+
+這不是一般列表頁，而是快速建立新文案的入口。你會看到：
+
+- 文章類型 chips
+- 主題 / 標題輸入欄
+- `開始設定文案`
+- 最近文章清單，或第一次使用時的 benefits 區
+- 底部 quick nav，可以直接跳到 `已生成文章`、`內部連結建議`、`文章生成設定`
+
+### 第二屏的三個 tab
+
+| Tab | 實際用途 |
+|------|------|
+| `generation-settings` | 設定文章類型、topic、tone、length 與其他生成條件 |
+| `generated-articles` | 搜尋文章、批次選取、刪除、刷新、進入編輯頁 |
+| `internal-links` | 直接開內部連結工具，做文章層的連結補強 |
+
+### 這頁還有兩個很重要的橫幅
+
+- `GenerationArticleJobsBanner`：顯示目前仍在跑的文章生成 job，可打開 Job Center
+- `ClusterContextBanner`：若你是從 cluster 流程帶過來，這裡會提示目前上下文
+
+## 第 4 層：單篇文章編輯器可以做到多細
+
+`/{portalId}/{brandSlug}/generation/:articleId` 是真正的文章工作台。這頁的可操作深度比列表頁高很多。
+
+### 頁首列你會看到什麼
+
+| 動作 | 用途 |
+|------|------|
+| Back / 前後篇切換 | 在文章清單中往返 |
+| Save | 儲存目前文章 |
+| Regenerate | 重新生成或局部重寫前的入口 |
+| View Internal Links | 打開文章內連查看與插入流程 |
+| Social Posting Assistant | 直接從文章延伸貼文 |
+| Publish | 開啟發布面板 |
+
+### 中央編輯器區
+
+中央是 `ArticleEditor`，目前實際支援的編輯工作不只純文字：
+
+- 富文字 / HTML 編輯
+- Extended Reading 插入
+- 註解與 mention 協作
+- 文字選取後的內連建議 popover
+- 內容改寫與修訂預覽流程
+
+### 右側 Sidebar 的面板
+
+目前 sidebar 是多面板集合，常用項目包括：
+
+- `Article Metadata`
+- `Generation Recipe`
+- `AIO Snippet`
+- `E-E-A-T`
+- `Author Block`
+- `Research Vault Picker`
+- `Version History`
+- `Article Quality Feedback`
+- `Internal Links Panel`
+- `Repurposing Panel`
+- `FAQ Section`
+- Tags 與推薦關鍵字區
+
+### 延遲載入的 overlay / side panel
+
+這頁還有一批不是一開始就展開的工具：
+
+- Revision preview panel
+- Restore / delete revision dialog
+- Navigation guard dialog
+- Publish panel
+- Social posting panel
+- Selection internal link popover
+- Annotation popover
+- Extended reading dialog
+
+也就是說，如果你只看靜態畫面，很容易低估這頁能做的事；很多能力是在操作過程中才會打開。
+
+## 發佈、匯出與社群延伸怎麼理解
+
+### Publish Panel
+
+`Publish` 按鈕開的是獨立發布面板。是否能直接寫回目的地，取決於：
+
+- 你的整合是否已設定完成
+- 目前環境是否啟用正式發布
+- 目的地是否需要先選憑證或平台設定
+
+如果你主要想解決「能不能直接發到 CMS / Docs」，請搭配看 [整合設定](/docs/integrations)。
+
+### Social Posting Panel
+
+文章頁不是只能出文章。`Social Posting Assistant` 會從同一篇文章延伸出社群貼文草稿，之後再交給 [社群運營](/docs/social-operations) 做集中排程與管理。
+
+### Repurposing Panel
+
+右側 sidebar 也有內容再利用面板，適合在文章還沒離開編輯器前就順手補社群延伸素材。
+
+## Topics 和 Generation 到底怎麼分工
+
+| 你現在的狀態 | 應該去哪裡 |
+|------|------|
+| 還沒決定主題，想先看 GSC / keyword / page context | `Topics` |
+| 已經有主題，想開始做文章設定 | `Generation` |
+| 已經有文章草稿，想進入真正編輯與發布 | `Generation Article` |
+| 已經寫完，但想補 FAQ / 內連 / 社群貼文 | 先在 `Generation Article` 裡處理，再視需要去工具頁或社群頁 |
+
+## 三條最常見工作流
+
+### 工作流 A：從關鍵字找題材再產文
+
+1. 先去 [關鍵字研究](/docs/tools/keyword-research)
+2. 回 `Topics` 補關鍵字與權重
+3. 進 Topic detail 整理大綱
+4. 到 `Generation` 建立文章
+5. 在單篇文章頁補 FAQ、內連與發布
+
+### 工作流 B：已經知道題目，直接快速開文
+
+1. 直接進 `Generation` 的 Quick Start Hub
+2. 選文章類型，輸入標題
+3. 完成設定後開始生成
+4. 進文章頁修稿與發布
+
+### 工作流 C：文章完成後做延伸資產
+
+1. 在單篇文章頁打開 `Social Posting Assistant`
+2. 補充 FAQ、AIO snippet、內部連結
+3. 發布文章
+4. 到 [社群運營](/docs/social-operations) 管理貼文排程
+
+## AI 額度與內容品質
+
+這條產線內很多動作都會使用 AI，包括：
+
+- 主題生成
+- 文章生成
+- 改寫 / 重新生成
+- FAQ 或 snippet 類輔助
+- 社群貼文延伸
+
+如果你發現某個步驟可用與否和別人不同，通常和 **方案、權限、provider 模式、自備 API key** 有關，這時請一起參考 [AI 設定](/docs/settings/ai)。
+
+## 先讀哪篇最有效
+
+| 你的目標 | 建議先看 |
+|------|------|
+| 想第一次完整跑完 Topics -> Generation -> Publish | [生成你的第一篇文章](/docs/ai-content/create-article) |
+| 想讓文章更像品牌寫法 | [品牌風格](/docs/ai-content/brand-style) |
+| 想把文章變成社群貼文與再利用素材 | [內容再利用](/docs/ai-content/content-repurposing) |
+| 想處理 CMS / Docs / OAuth / 發布目的地 | [整合設定](/docs/integrations) |
+| 想集中管理貼文、平台帳號與排程 | [社群運營](/docs/social-operations) |
 
 ## 下一步
 
@@ -41,4 +257,5 @@ Otlex 的「AI 內容生成」是一套從主題到文章、再到發佈/匯出�
   <Card title="生成你的第一篇文章" href="/docs/ai-content/create-article" />
   <Card title="設定品牌風格" href="/docs/ai-content/brand-style" />
   <Card title="內容再利用" href="/docs/ai-content/content-repurposing" />
+  <Card title="社群運營" href="/docs/social-operations" />
 </Cards>

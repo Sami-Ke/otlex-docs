@@ -1,0 +1,10 @@
+{
+  "title": "設定中心",
+  "pages": [
+    "index",
+    "brand",
+    "ai",
+    "api",
+    "ai-bot-tracking"
+  ]
+}

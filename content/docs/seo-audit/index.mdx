@@ -1,188 +1,230 @@
 ---
 title: AI Search 審查
-description: 深入了解 Otlex 的 SEO 審查功能，包含 AEO 優化、技術 SEO 檢測、內容分析與競品對比
+description: 對齊目前 SEO Audit 的實際頁面結構，說明 Quick Start、Recommendations、Scraping、Audits 與詳細報告之間的關係
 ---
 
-## 什麼是 AI Search 審查？
+## 先用一句話理解這個模組
 
-Otlex 的 AI Search 審查是一套全面的網頁 SEO 分析系統，不僅針對傳統搜尋引擎（Google、Bing）優化，更特別關注新興的 AI 搜尋引擎（如 ChatGPT、Perplexity、Google AI Overview）的優化需求。
+目前的 `SEO Audit` 不只是「輸入網址後得到分數」而已，而是一整個品牌層級的審查工作台，整合了：
 
-審查功能會自動爬取並分析你的網頁，從四大維度評估 SEO 健康度，並生成具體可執行的優化建議。
+- 單頁 audit job
+- 站級設定檢查
+- 頁面彙總建議
+- scraping 工作流
+- query cannibalization
+- local coverage 與 AI analysis 相關訊號
 
-## 審查的四大維度
+品牌路由會是：
 
-### AEO (AI Engine Optimization)
+```txt
+/{portalId}/{brandSlug}/seo-audit
+```
 
-評估頁面對 AI 搜尋引擎的友善程度。隨著 ChatGPT、Perplexity 等 AI 搜尋工具的崛起，確保內容能被 AI 正確理解與引用變得至關重要。
+詳細頁則是：
 
-**檢測項目：**
-- FAQ Schema 結構化資料
-- 問答格式內容比例
-- 資訊密度與可引用性
-- 實體資訊的清晰度（組織、人物、產品）
-- 內容摘要結構
+```txt
+/{portalId}/{brandSlug}/seo-audit/{jobId}
+/{portalId}/{brandSlug}/seo-audit/scraping/{jobId}
+```
 
-### Technical SEO
+---
 
-檢測技術層面的 SEO 問題，這些是搜尋引擎正確索引頁面的基礎。
+## 目前這個頁面的實際結構
 
-**檢測項目：**
-- Title Tag：長度、關鍵字、唯一性
-- Meta Description：是否存在、長度、吸引力
-- Canonical URL：設定正確性
-- Open Graph / Twitter Cards：社群分享優化
-- 圖片 Alt 文字：完整性與描述品質
-- 標題層級：H1-H6 結構正確性
-- 內部連結：連結數量與分布
-- Schema Markup：結構化資料完整性
+### 第一屏：Quick Start Hub
 
-### Content
+你一進來會先看到一個大 Hub 區塊，這不是裝飾，而是最快速的操作入口。
 
-評估內容本身的品質與 SEO 優化程度。
+Quick Start Hub 目前支援：
 
-**檢測項目：**
-- 內容深度：字數、段落結構
-- 可讀性分數：句子長度、用詞難度
-- 關鍵字優化：關鍵字密度、分布、同義詞使用
-- 內容結構：列表、表格、引用等元素使用
-- 媒體豐富度：圖片、影片的使用情況
-- 內容新鮮度：最後更新時間
+- 直接輸入 URL 並 `開始審計`
+- 查看最近 audit
+- 直接開啟 `新增爬取`
+- `重新整理` scraping 狀態
 
-### Competitor
+如果品牌還沒有任何 audit，這裡會顯示 first-run benefits，而不是空白表格。
 
-將你的頁面與搜尋排名前 10 的競品頁面進行對比分析。
+### 第二屏：正式工作區
 
-**對比項目：**
-- Schema 類型覆蓋度
-- 內容長度對比
-- 關鍵字涵蓋差異
-- 結構化程度差異
-- FAQ 問答數量對比
+往下滑後，才是品牌層級的工作區。這裡目前會依序看到：
 
-## 審查類型
+1. **AI Analysis Status Card**
+2. **Local Coverage Section**
+3. **主 tabs 區**
 
-### 單頁審查 (Page Audit)
+這代表 `SEO Audit` 不只看單筆 job，也看品牌層級的分析完成度與在地覆蓋狀態。
 
-針對單一網頁進行深度分析，適用於：
+---
 
-- 重要頁面的定期健檢
-- 新文章發布前的優化檢查
-- 競品頁面分析
-- 問題頁面的診斷
+## 主 tabs 現在有哪些？
 
-**特點：**
-- 深度分析，提供詳細建議
-- 包含 AI 輔助的內容生成/建議（例如文案與結構化資料草稿；不會直接修改你的網站）
-- 支援競品對比
-- 可搭配「排程管理」設定定期自動執行（依權限/功能開關）
+### `Recommendations`
 
-### 整站審查 (Site Audit)
+這是目前最核心的 tab，而且裡面還有第二層 subtabs：
 
-掃描整個網站的通用設定與共用元素，適用於：
+- `Site Configuration`
+- `Page Recommendations`
 
-- 網站上線前的全面檢查
-- 定期的網站健康度評估
-- 技術問題的全面排查
+#### Site Configuration
 
-**檢查項目：**
-- robots.txt 設定與問題
-- sitemap.xml 完整性與格式
-- llms.txt（AI 爬蟲指引）
-- favicon 設定
-- 全站共用的 Meta 設定
-- 跨頁面的重複內容檢測
+看站級檢查與站級建議，例如：
 
-## SEO 分數系統
+- `llms.txt`
+- `robots.txt` 是否 AI-friendly
+- `sitemap.xml`
+- `favicon`
+- site-level recommendations
+- catalog 狀態
 
-每次審查會產生 0-100 分的綜合評分，分數由四大維度加權計算得出。
+#### Page Recommendations
 
-### 分數等級
+看品牌範圍內的頁面級建議摘要與匯總，不是單一 audit detail，而是全品牌頁面的 recommendation overview。
 
-| 分數範圍 | 等級 | 說明 | 建議行動 |
-|---------|------|------|---------|
-| 90-100 | 🟢 優秀 | 頁面優化非常完善 | 維持現狀，持續監控 |
-| 70-89 | 🟡 良好 | 有小幅改進空間 | 處理高優先建議 |
-| 50-69 | 🟠 中等 | 有明顯改進空間 | 優先處理技術與內容問題 |
-| 0-49 | 🔴 待改善 | 有嚴重 SEO 問題 | 立即進行全面優化 |
+### `Pages`
 
-### 分數計算方式
+主要是 page overview 類型的頁面層資料，用來從品牌角度看頁面而不是單筆 job。
 
-綜合分數由四大維度加權平均：
+### `Scraping`
 
-| 維度 | 權重 | 說明 |
-|-----|------|------|
-| AEO | 25% | AI 搜尋引擎優化 |
-| Technical | 30% | 技術 SEO 基礎 |
-| Content | 30% | 內容品質 |
-| Competitor | 15% | 競品對比 |
+管理 scraping job，包括：
 
-<Callout type="info">
-  權重可能根據產業特性和搜尋趨勢調整。目前權重設定反映了 AI 搜尋崛起的趨勢，AEO 的重要性正在提升。
-</Callout>
+- 啟動新的 scrape
+- 看 scraping job 清單
+- 進入 scraping job detail
 
-## 核心功能特色
+### `Audits`
 
-### AI 輔助生成（可執行建議）
+集中看 audit jobs：
 
-部分建議會提供可執行的 AI 生成功能，用來快速產出「可複製/可套用」的內容草稿：
+- 進度
+- 成功 / 失敗
+- 重新執行
+- 進入 detail 頁
 
-- **Meta Description 生成**：AI 根據頁面內容自動撰寫
-- **Alt 文字生成**：AI 分析圖片內容生成描述
-- **FAQ Schema 生成**：AI 從內容提取問答並生成 JSON-LD
+### `Cannibalization`
 
-### 競品分析
+偵測多個 URL 競爭同一查詢的情況，屬於品牌層級的 query 觀點。
 
-輸入目標關鍵字，系統自動：
-- 抓取排名前 10 的競品頁面
-- 分析競品的 SEO 策略
-- 找出你與競品的差距
-- 提供追趕建議
+---
 
-### 歷史追蹤
+## 你最常會用到的三條工作路線
 
-所有審查記錄會保存，方便回看每次審查的分數與建議內容。
+### 路線 1：快速審一頁
 
-### 定期審查
+適合：首頁、服務頁、流量頁、競品頁
 
-你可以在「排程管理」建立自動審查排程（每日 / 每週 / 每月）。目前排程頁面以建立與管理排程為主，不包含分數通知/警報門檻設定。
+流程：
 
-## 使用場景
+1. 在 Quick Start 貼 URL
+2. 建立 audit job
+3. 進 detail 頁讀 recommendations
+4. 挑高優先或 quick win 先處理
 
-### 場景一：新文章發布前檢查
+### 路線 2：先建立頁面資料庫
 
-文章寫完後，先用 Otlex 審查，確保：
-- Title 和 Description 已優化
-- 圖片都有 Alt 文字
-- 有適當的 Schema Markup
-- AEO 分數達標
+適合：你想看更多站級與頁面群體問題
 
-### 場景二：既有頁面優化
+流程：
 
-選擇流量高但轉換低的頁面進行審查：
-- 找出技術性問題
-- 發現內容改進空間
-- 補充缺少的結構化資料
+1. 開 `新增爬取`
+2. 選模式（homepage / sitemap / fullsite / manual）
+3. 等 scraping job 完成
+4. 回來看 page-related 分析與 site config
 
-### 場景三：競品分析
+### 路線 3：先補站級設定
 
-審查競品的高排名頁面：
-- 了解對手的 SEO 策略
-- 找出自己的差距
-- 獲取改進靈感
+適合：你懷疑站級基礎沒打好
 
-### 場景四：網站健檢
+流程：
 
-定期對整站進行審查：
-- 發現系統性問題
-- 追蹤整體健康度
-- 評估 SEO 投入成效
+1. 進 `Recommendations`
+2. 切到 `Site Configuration`
+3. 執行 site config check
+4. 先補 `llms.txt` / `robots.txt` / `sitemap.xml` / `favicon`
+
+---
+
+## 單頁 detail 頁現在怎麼看？
+
+當你從 `Audits` 或 Quick Start 點進一筆 job 時，會進入 audit detail。
+
+### detail 頁會包含哪些 tabs？
+
+目前 detail 頁的 tabs 為：
+
+- `Recommendations`
+- `Completed`
+- `Metrics`
+- `Topics`
+- `Page Info`
+- `Events`
+
+### detail 頁 header 目前有什麼？
+
+- target URL / meta title
+- 建立時間
+- Page Type 與 subtype
+- Page Type override 入口
+- pillar / potential pillar 標記
+- 上一筆 / 下一筆 job 導航
+- Analyze Page / Force Reaudit / Delete 等操作
+
+這些都代表 detail 頁已經不是單純看分數，而是可以直接在這裡進行二次分析與校正。
+
+---
+
+## `SEO Audit` 與其他模組怎麼分工？
+
+| 模組 | 主要回答的問題 |
+| --- | --- |
+| `SEO Audit` | 這個頁面 / 這個網站現在有哪些問題？應該先修什麼？ |
+| `Dashboard` | 這個品牌最近整體狀況如何？ |
+| `Content Map` | 網站頁面關係與內容結構長什麼樣？ |
+| `Ranking` | 關鍵字與 AI / SERP 表現怎麼變化？ |
+| `Task Management` | 哪些建議已被追蹤、指派、處理？ |
+
+所以最實務的用法通常是：
+
+- 在 `SEO Audit` 找問題
+- 在 `Task Management` 追蹤處理進度
+- 在 `Dashboard` / `Ranking` 看改善後的結果
+
+---
+
+## 哪些狀態代表你現在最該先處理？
+
+### 1. audit failed
+
+先解決 job 能不能跑完，不然後面的建議都不可靠。
+
+### 2. site config 還沒做過
+
+如果 `Recommendations → Site Configuration` 還完全沒跑過，通常很值得先做一次。
+
+### 3. scraping 還沒建頁面庫
+
+如果品牌頁面資料很薄，很多延伸分析都會不完整。
+
+### 4. local coverage 沒資料
+
+如果你本來就在做在地型業務，這通常表示 Local SEO 設定與 audit 還沒接起來。
+
+---
+
+## 新手建議的使用順序
+
+1. Quick Start 跑一頁
+2. 看 detail recommendations
+3. 回到 `Recommendations → Site Configuration` 補站級問題
+4. 再去 `Scraping` 建頁面庫
+5. 最後才把 `Pages`、`Cannibalization`、Local Coverage 全部用起來
+
+這樣最不容易被過多畫面分散注意力。
 
 ## 下一步
 
 <Cards>
   <Card title="執行第一次審查" href="/docs/seo-audit/first-audit" />
   <Card title="理解審查建議" href="/docs/seo-audit/understanding-recommendations" />
-  <Card title="頁面類型判斷" href="/docs/seo-audit/page-types" />
-  <Card title="定期審查設定" href="/docs/seo-audit/scheduled-audits" />
-  <Card title="整站審查" href="/docs/seo-audit/site-audit" />
+  <Card title="整站設定檢查" href="/docs/seo-audit/site-audit" />
 </Cards>

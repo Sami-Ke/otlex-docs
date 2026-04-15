@@ -1,0 +1,239 @@
+---
+title: 商品目錄最佳化
+description: 匯入或同步商品資料，檢查商品頁與商品 feed 的最佳化狀態，並支援 Google Sheets 與 Merchant Feed 流程
+---
+
+## 你可以用它做什麼
+
+商品目錄最佳化是電商品牌的資料整理工作台。  
+它不是只有一張商品表，而是把這幾條流程放到同一頁：
+
+- 匯入 feed
+- 從已爬取商品頁同步資料
+- 檢查產品資料品質
+- 批量修復與匯出
+- Google Sheets 協作
+- Merchant Feed 後續處理
+
+## 適合什麼情境？
+
+| 情境 | 為什麼適合 |
+|------|------|
+| 商品資料散在多個來源 | 可以先拉進同一個 workspace 整理 |
+| 想快速看哪些產品資料品質差 | 有 stats、filter、validation 與 detail panel |
+| 需要批量修復 / 重新驗證 / 匯出 | 有 bulk actions 與 export |
+| 團隊用 Google Sheets 協作 | 頁面內可接 Sheets flow |
+| 要往 Merchant Feed / GMC 流程走 | 頁面內就有 Merchant Feed panel |
+
+## 頁面會依資料狀態顯示不同入口
+
+### 狀態 A：沒有商品資料
+
+如果目前沒有產品資料，你通常會先看到：
+
+- `Get Started / Upload` 區塊
+- `Sync from Crawl` 按鈕（前提是品牌已存在）
+
+### 狀態 B：正在從 crawl 同步
+
+若你剛排了一次同步，頁面會顯示背景工作進度橫幅，狀態可能包括：
+
+- `queued`
+- `running`
+- `completed`
+- `failed`
+
+### 狀態 C：已有商品資料
+
+資料載入後，頁面才會顯示完整工作台：
+
+- product pages 橫幅
+- Stats Panel
+- 搜尋 / 篩選工具列
+- Product List
+- Product Detail Panel
+- Google Sheets Connector
+- Merchant Feed Panel
+
+## 商品資料可以怎麼進來？
+
+| 來源 | 用途 |
+|------|------|
+| **上傳 feed / 檔案** | 先把一批產品資料帶進來整理 |
+| **從 crawl 同步** | 從網站已爬取的商品頁回填產品資料 |
+| **Google Sheets** | 把團隊協作表接進來做同步與 write-back |
+
+## 頁面上有哪些重要區塊？
+
+### 1. Product pages 橫幅
+
+如果品牌已被系統辨識出商品頁，頁面上方會顯示商品頁數量提示。  
+這塊主要回答：
+
+- 系統是否已辨識到 product pages
+- 有沒有必要先跑 `Sync from Crawl`
+
+### 2. 上方動作列
+
+根據目前是否已有產品資料，右上角會出現不同按鈕。
+
+#### 還沒有產品時
+
+- `Sync from Crawl`
+
+#### 已有產品時
+
+- `Save to Database`
+- `Export`
+- `Clear`
+
+### `Export` 目前分兩種
+
+| 匯出類型 | 適合什麼時候用 |
+|------|------|
+| **Optimized** | 已清理完資料，準備給下游流程使用 |
+| **Raw** | 想保留整理前後對照，或做人工比對 |
+
+## Stats Panel 在看什麼？
+
+Stats Panel 會優先用後端統計，沒有時再退回本地計算。  
+目前核心指標是：
+
+- 總商品數
+- `GMC Ready`
+- `UCP Ready`
+
+這不是只看「有沒有資料」，而是在看這批產品是否已接近可用狀態。
+
+## 搜尋 / 篩選工具列怎麼用？
+
+當產品載入後，列表上方會出現一條工具列：
+
+- 搜尋欄
+- status filter
+- 商品總數
+- bulk actions
+- refresh / revalidate
+
+### status filter 目前可切哪些值？
+
+- `all`
+- `valid`
+- `invalid`
+- `gmc_ready`
+- `ucp_ready`
+
+### bulk actions 目前有哪些？
+
+- `Auto Fix All`
+- `Revalidate`
+- `AI Optimize`（目前仍是 coming soon 狀態）
+
+這代表此頁目前已有批量修復與批量驗證，但**AI optimize 還不是已上線能力**。
+
+## Product List 和 Detail Panel 怎麼分工？
+
+### Product List
+
+主列表適合做批次操作：
+
+- 勾選產品
+- 篩選狀態
+- 快速查看清單
+- 打開單一產品細節
+
+### Product Detail Panel
+
+點進某個產品後，右側會打開 detail panel。  
+這個 panel 會集中顯示：
+
+- 商品圖片、標題、品牌
+- 驗證分數與狀態 badge
+- SKU / GTIN / MPN
+- 價格、sale price、availability
+- 商品頁外連
+- validation issues
+- `Product JSON-LD` 預覽與複製
+
+所以它不是只看產品資訊，也是一個**結構化資料與驗證問題檢查面板**。
+
+## Google Sheets 與 Merchant Feed
+
+這頁不是只有商品列表，還包含兩個很重要的延伸模組。
+
+### Google Sheets Connector
+
+如果團隊主要用試算表協作，可以在這裡：
+
+- 授權 Google Sheets
+- 建立或連接工作表
+- 同步資料
+- write back
+
+### Merchant Feed Panel
+
+當商品資料已整理得比較乾淨時，Merchant Feed Panel 就是往下一步 feed 流程的入口。  
+建議順序通常是：
+
+1. 先清理產品資料
+2. 再進 Merchant Feed
+
+## 建議工作流
+
+### 工作流 A：第一次整理商品資料
+
+1. 先選資料來源：upload feed 或 `Sync from Crawl`
+2. 等同步 / 匯入完成
+3. 看 `Stats Panel`
+4. 用 search / status filter 找出問題產品
+5. 需要時用 `Auto Fix All` 或 `Revalidate`
+6. 再 `Save to Database` 或 `Export`
+
+### 工作流 B：要先把商品資料持久化
+
+1. 匯入或同步一批資料
+2. 做第一輪清理
+3. 按 `Save to Database`
+4. 之後再持續回來維護同一批產品
+
+### 工作流 C：和 Google Sheets 協作
+
+1. 連接 Google Sheets
+2. 同步資料
+3. 在試算表內協作
+4. 回寫或匯出
+
+### 工作流 D：準備 Merchant / GMC 流程
+
+1. 先把 `invalid` 商品壓低
+2. 確認 `GMC Ready` 與 `UCP Ready`
+3. 檢查 detail panel 中的 validation issues
+4. 再進 Merchant Feed Panel 處理後續
+
+## 常見問題
+
+### 沒有商品資料時，我該先做哪一步？
+
+先選最容易的來源開始：  
+如果已有 feed，就先 upload；如果網站已有商品頁，就先跑 `Sync from Crawl`。
+
+### 匯出前要先存到資料庫嗎？
+
+如果你還會回來持續維護，建議先 `Save to Database`；如果只是一次性整理與交付，可直接匯出。
+
+### `AI Optimize` 現在可以用了嗎？
+
+還不行。UI 目前只有 `coming soon` 入口，不應把它視為正式已上線功能。
+
+### 這頁適合一般內容網站嗎？
+
+不適合。這是電商場景專用，重點是產品資料、feed、Merchant 與結構化商品資訊。
+
+## 下一步
+
+<Cards>
+  <Card title="整合設定" href="/docs/integrations" />
+  <Card title="內容地圖" href="/docs/content-map" />
+  <Card title="SEO 審查" href="/docs/seo-audit" />
+  <Card title="任務管理" href="/docs/task-management" />
+</Cards>

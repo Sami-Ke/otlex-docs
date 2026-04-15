@@ -1,0 +1,257 @@
+---
+title: Opportunities
+description: 對齊 `opportunities/discover` 與 `opportunities/gap-analysis` 的實際 tabs、結果表與競品比較流程
+---
+
+## 這一頁在做什麼
+
+`Opportunities` 是內容機會頁，不是單純的關鍵字工具。它目前由兩個實際 tab 組成：
+
+| Tab | 用途 |
+|------|------|
+| `discover` | 從 GSC 缺口、頁面覆蓋、種子主題與參考網址產生新題材建議 |
+| `gap-analysis` | 拿競品頁與你的品牌頁做內容差距分析 |
+
+所以你可以把它理解成：**前半段是找題目，後半段是比內容。**
+
+## 路由怎麼運作
+
+目前品牌路由支援：
+
+- `/{portalId}/{brandSlug}/opportunities`
+- `/{portalId}/{brandSlug}/opportunities/:tab`
+
+實際上，頁面會把 URL 收斂到正式 tab 路徑，所以你通常最後會停在：
+
+- `.../opportunities/discover`
+- `.../opportunities/gap-analysis`
+
+也就是說，這頁不只是頁內切 tab，URL 本身也會跟著同步。
+
+## 頁面最上方還有一條共用 banner
+
+`Opportunities` 頁在 PageHeader 下方，還會共用 `TopicsGenerationProgressBanner`。如果你剛好有主題生成工作還在跑，這裡會先提醒你背景進度。
+
+## 什麼時候該先來 Opportunities
+
+- 你知道要成長內容，但還不知道下一篇該做什麼
+- 你想從既有資料中找「還沒覆蓋到」的題材
+- 你手上有競品頁，想知道自己缺了哪些內容要素
+- 你想把分析結果送回主題規劃或文章生成流程
+
+<Callout type="info">
+  如果你要的是更原始的 GSC 條件切分，請先看 [GSC Explorer](/docs/tools/gsc-explorer)。`Opportunities` 比較偏「把訊號整合成內容決策」。
+</Callout>
+
+## Tab 1：Discover
+
+Discover 是內容機會產生器。整個畫面分成左右兩欄：
+
+- 左邊是配置面板
+- 右邊是建議結果表
+
+### 左側設定區：Data Signals
+
+這組設定決定系統要從哪些資料來源找機會：
+
+| 訊號 | 說明 |
+|------|------|
+| `GSC Gaps` | 讀取 GSC 缺口訊號；若品牌尚未連 GSC，這項會被停用 |
+| `Page Coverage` | 依現有頁面覆蓋程度找缺口 |
+| `Quadrant B` | 以系統定義的機會象限補充新題材 |
+
+### 左側設定區：Creative Signals
+
+這組設定不是讀資料，而是幫 AI 理解你希望它往哪裡延伸：
+
+| 設定 | 說明 |
+|------|------|
+| `Seed Topics` | 最多選 3 個種子主題 |
+| `Reference URLs` | 提供參考網址，讓建議方向更貼近你想要的語境 |
+| `Custom Direction` | 用自然語言補充額外方向 |
+
+### `Suggestion Count`
+
+你可以用數字欄位控制這次產出幾筆建議，範圍目前是 `1-10`。
+
+### 什麼時候可以開始分析
+
+開始按鈕至少需要：
+
+- 有 brand context
+- 至少啟用一個 signal
+
+如果你什麼 signal 都沒選，按鈕下方會提示你先選一種以上的 signal。
+
+### 右側結果區：Suggestions List
+
+分析完成後，右邊不是純文字清單，而是一個可篩選、可批次處理的結果表。
+
+#### 第一層篩選
+
+目前結果區先有兩個狀態切換：
+
+- `Pending`
+- `All`
+
+再加上一排 category chips，讓你只看某一類建議。
+
+#### 列表內容會顯示什麼
+
+| 欄位 | 說明 |
+|------|------|
+| Category | 題材屬於哪一類機會 |
+| Topic | 建議主題標題與描述 |
+| Confidence | 用 dots 呈現信心程度 |
+| Keywords | 關鍵字摘要 |
+| Created At | 建立時間 |
+| Actions | 採用或忽略 |
+
+#### 列表支援哪些操作
+
+- 單筆 `Adopt`
+- 單筆 `Dismiss`
+- 勾選多筆後 `Batch Adopt`
+- 勾選多筆後 `Batch Dismiss`
+
+#### 狀態會怎麼反映在 UI 上
+
+- `pending`：可操作
+- `adopted`：列表淡化，並顯示已採用
+- `dismissed`：列表淡化，並顯示已忽略
+
+### 空狀態怎麼看
+
+Discover 會有兩種常見空狀態：
+
+| 狀況 | 意思 |
+|------|------|
+| 還沒任何 suggestions | 代表你還沒跑過分析 |
+| 沒有 pending suggestions | 代表目前建議都已被 adopt / dismiss |
+
+## Tab 2：Gap Analysis
+
+Gap Analysis 專門回答：「競品頁做了什麼，而我的頁面沒有。」
+
+### 第一張卡：Competitor Input
+
+這張卡有兩個核心輸入：
+
+| 欄位 | 用途 |
+|------|------|
+| Competitor URL | 你要比較的競品頁 |
+| Brand Page | 你拿來對照的品牌頁 |
+
+`Brand Page` 不是單純下拉選單，裡面還有頁面搜尋。當你的品牌頁很多時，可以先搜再選。
+
+### 兩個主要動作
+
+| 動作 | 需要什麼 | 用途 |
+|------|------|------|
+| `Quick Scrape` | 只要競品 URL | 先快速看這頁值不值得深挖 |
+| `Full Analysis` | 競品 URL + 品牌頁 | 做完整比較與缺口分析 |
+
+## Quick Scrape 會顯示哪些內容
+
+Quick Scrape 成功後，會先顯示一張摘要卡，包含：
+
+- 頁面標題
+- 字數
+- H1
+- 結構特徵 badges，例如 FAQ、圖片、影片、表格、列表
+- H2 結構
+
+它很適合在正式比較前，先快速判斷這頁的內容結構是否值得學。
+
+## Full Analysis 會顯示哪些結果
+
+完整分析目前會拆成四組卡片：
+
+| 區塊 | 用途 |
+|------|------|
+| Score Overview | 競品分數、品牌分數與 gap |
+| Content Gaps | 缺口描述、優先級與建議 |
+| Keyword Opportunities | 哪些關鍵字是競品有、品牌頁沒有覆蓋 |
+| Content Suggestions | 怎麼補章節、補結構與改寫方向 |
+
+### `gap` 怎麼解讀
+
+在 Score Overview 裡，`gap` 是競品與品牌之間的差距。通常差距越大，代表這一頁越值得你進一步處理。
+
+## Batch Analysis：一次追多個競品頁
+
+Gap Analysis 裡還有一張 `Batch Analysis` 卡片，適合做競品清單式比較：
+
+- 可以逐筆新增多個 URL
+- 有欄位驗證與錯誤提示
+- 可看到批次進度、成功數與失敗數
+- 完成後會刷新分析歷史
+
+這很適合你已經整理好一批競品頁，想一次丟進來比。
+
+## Analysis History：之前比過什麼，都在這裡
+
+頁面下方有 `Analysis History` 區塊，會列出：
+
+| 欄位 | 說明 |
+|------|------|
+| Competitor Page | 競品頁 |
+| Comparison Page | 被拿來對照的品牌頁 |
+| Analysis Type | Quick Scrape 或 Full Analysis |
+| Analysis Time | 建立時間 |
+| Status | 是否 failed、是否 cache hit |
+
+點進某筆歷史後，會進入 `tools/competitor-analysis/:jobId` 詳情頁。
+
+## 三條最常見工作流
+
+### 工作流 A：先找題材，再送回內容流程
+
+1. 在 `Discover` 啟用想要的 data / creative signals
+2. 產生建議清單
+3. Adopt 值得做的題材
+4. 回到 [AI 內容生成](/docs/ai-content) 往下做文章
+
+### 工作流 B：先看競品結構，再決定要不要重寫
+
+1. 在 `Gap Analysis` 先跑 `Quick Scrape`
+2. 確認競品頁確實有值得學的結構
+3. 再補品牌頁做 `Full Analysis`
+4. 把缺口整理成任務或直接改稿
+
+### 工作流 C：定期追競品清單
+
+1. 用 `Batch Analysis` 建立多個競品網址
+2. 讓系統批次跑比較
+3. 到 `Analysis History` 看哪幾頁 gap 最大
+
+## 跟其他模組怎麼分工
+
+| 模組 | 更適合做什麼 |
+|------|------|
+| [關鍵字研究](/docs/tools/keyword-research) | 找關鍵字與搜尋需求 |
+| [GSC Explorer](/docs/tools/gsc-explorer) | 自己切 GSC 條件 |
+| `Opportunities` | 把訊號整合成題材與內容決策 |
+| [任務管理](/docs/task-management) | 把採用後的機會轉成可追蹤工作 |
+
+## 常見問題
+
+### 沒有接 GSC 還能用 Discover 嗎？
+
+可以，但 `GSC Gaps` 會被停用。你仍然可以用 Page Coverage、Quadrant B、種子主題、參考網址與自訂方向找題材。
+
+### Quick Scrape 跟 Full Analysis 哪個先做比較好？
+
+如果你只是想快速判斷競品頁值不值得比，先做 Quick Scrape 比較快；若你已經知道要正式比較，就直接做 Full Analysis。
+
+### 分析結果會自動幫我改頁面嗎？
+
+不會。`Opportunities` 目前提供的是建議與比較結果；後續仍要你回到內容流程、任務管理或實際頁面編修。
+
+## 下一步
+
+<Cards>
+  <Card title="AI 內容生成" href="/docs/ai-content" />
+  <Card title="Research Vault" href="/docs/tools/research-vault" />
+  <Card title="任務管理" href="/docs/task-management" />
+</Cards>

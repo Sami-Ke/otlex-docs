@@ -1,0 +1,187 @@
+---
+title: 品牌設定
+description: 對齊 `settings/brand/:tab` 的實際六個 tab、共同儲存機制、未存提醒與各分頁的真實用途
+---
+
+## 這頁的實際路由與切換方式
+
+`Brand Settings` 目前的品牌層級路由是：
+
+- `/{portalId}/{brandSlug}/settings/brand`
+- `/{portalId}/{brandSlug}/settings/brand/:tab`
+
+如果你直接用 query string 或不完整的 tab 進來，頁面會自動整理成正式的 `:tab` 路由。所以實際閱讀與使用時，可以把這頁理解成一個有六個固定 tab 的設定工作台。
+
+## 目前的六個 tab
+
+| Tab | 用途 |
+|------|------|
+| `brand-profile` | 品牌資料、Brand Facts、進階設定、組織歸屬 |
+| `ai-strategy` | Topic generation 的權重與策略偏好 |
+| `writing-style` | 建立與維護品牌寫作風格 |
+| `authors` | 品牌作者清單與作者資料 |
+| `local-seo` | 城市、服務與在地 SEO 設定 |
+| `content-locale` | 預設內容語系與允許語系 |
+
+## 這頁有三個跨 tab 的共通機制
+
+### 1. 右上角 `Save`
+
+這頁雖然有很多卡片與 side panel，但最終仍是一個整體表單流程。你修改之後，會由右上角 `Save` 統一提交。
+
+### 2. 未儲存離開警示
+
+如果目前表單是 dirty 狀態，你切換頁面或離開時，系統會跳出 unsaved dialog，而不是默默丟掉變更。
+
+### 3. 無品牌空狀態
+
+若目前沒有 active brand，頁面不會硬顯示空表單，而是給你一個 empty state，並提供切換品牌的入口。
+
+## Tab 1：Brand Profile
+
+這是品牌基礎資料的主頁，也是很多 AI 內容品質問題的根源。
+
+### 這個 tab 目前主要包含
+
+| 區塊 | 用途 |
+|------|------|
+| Basic Info | 品牌名稱、描述、tone、timezone、目標受眾等 |
+| Brand Facts | 品牌知識、訊息支柱、禁用說法、策略脈絡 |
+| Advanced Settings | 例如預設 internal link mode 等進階選項 |
+| Ownership | tenant / team / 組織歸屬 |
+
+### `Generate Brand Identity` 是做什麼的
+
+這個按鈕不是直接幫你完成所有品牌設定，而是利用 AI 協助補出品牌基礎輪廓。它比較像初始化助手，不是全自動覆寫器。
+
+## Tab 2：AI Strategy
+
+這一頁不是在改 provider，而是在改「主題生成怎麼算分、偏向什麼策略」。
+
+### 目前兩個核心卡片
+
+| 卡片 | 內容 |
+|------|------|
+| Metric Weights | 調整各項評分指標權重 |
+| Category Weights | 調整題材分類權重 |
+
+### 目前的兩個重置動作
+
+| 動作 | 作用 |
+|------|------|
+| Reset Topic Weights | 重設目前主題權重 |
+| Reset to System Defaults | 回到系統預設配置 |
+
+如果你發現 Topics 生成結果一直偏掉，通常這頁會是該先回來檢查的地方。
+
+## Tab 3：Writing Style
+
+這是品牌內容生成品質最關鍵的設定頁之一，因為後續文章生成會參考這裡建立出的風格輪廓。
+
+### 目前這個 tab 的三個核心段落
+
+| 區塊 | 用途 |
+|------|------|
+| Style Profiles | 看目前有哪些啟用中的 style profile |
+| Reference Pages | 指定抓過的頁面做風格參考 |
+| Style Analysis / Params | 重新分析、檢查信心與手動微調參數 |
+
+### 實際工作流
+
+1. 先選 `Reference Pages`
+2. 啟動 style analysis
+3. 看信心、分析狀態與來源頁面
+4. 必要時用參數或 overrides 手動修正
+
+如果目前品牌已有手動 overrides，重新分析前還會有確認流程，避免直接蓋掉既有設定。
+
+## Tab 4：Authors
+
+這個 tab 是品牌作者管理台，主要用在內容作者資訊、作者 schema 與後續文章作者區塊。
+
+### 目前常見的 UI 元件
+
+- 作者列表卡
+- 建立 / 編輯作者 side panel
+- 刪除確認 dialog
+
+如果你想讓內容頁的作者資訊更完整，這一頁是必要設定，不只是裝飾資料。
+
+## Tab 5：Local SEO
+
+如果你的品牌是多城市、多服務據點或在地型服務，這頁很重要。
+
+### 這頁處理的內容
+
+| 類型 | 內容 |
+|------|------|
+| 城市與服務 | 城市、服務類別、電話、booking URL |
+| 城市細節 | alias、landmark、address、notes 等在地資訊 |
+
+### 實際操作上常做的事
+
+- 從既有清單加入城市
+- 新增自訂城市
+- 管理服務項目
+- 補聯絡資訊
+- 為每個城市補更細的在地資料
+
+## Tab 6：Content Locale
+
+這頁不是單純選一個語言，而是定義品牌內容語系政策。
+
+### 目前會處理兩件事
+
+| 設定 | 用途 |
+|------|------|
+| Default Locale | 預設內容語系 |
+| Allowed Locales | 允許品牌可用的語系列表 |
+
+若 `default locale` 不在允許範圍內，頁面會顯示警示，提醒你語系設定不一致。
+
+## 三條最常見工作流
+
+### 工作流 A：新品牌初始化
+
+1. 先補 `Brand Profile`
+2. 接著設定 `Writing Style`
+3. 若品牌有在地服務，再補 `Local SEO`
+4. 最後確認 `Content Locale`
+
+### 工作流 B：AI 文章品質不穩
+
+1. 先檢查 `Brand Profile` 是否足夠完整
+2. 再看 `Writing Style` 的 reference pages 與 analysis
+3. 必要時回 `AI Strategy` 微調權重
+
+### 工作流 C：多市場或多語品牌
+
+1. 在 `Content Locale` 設定預設與允許語系
+2. 在 `Local SEO` 補城市資料
+3. 再回內容工作流生成多語或多地內容
+
+## 常見問題
+
+### 為什麼有些設定是卡片，有些是 side panel？
+
+因為目前 UI 採「摘要在頁面、深設定在 panel」的設計。這樣你先看總覽，再決定要不要進細節編輯。
+
+### `AI Strategy` 會不會直接改掉舊文章？
+
+不會直接回頭重寫舊文章。它主要影響之後的主題生成與相關評分邏輯。
+
+### `Writing Style` 沒有 profile 怎麼辦？
+
+通常代表你還沒先選足夠的參考頁，或尚未完成分析。先補 `Reference Pages` 再跑一次 analysis。
+
+### 為什麼我改了 tab 內容，還要回到右上角存檔？
+
+因為目前這頁是統一提交設計，很多設定雖然在不同 tab 或 panel 裡編輯，但最後仍由同一個 `Save` 寫回。
+
+## 下一步
+
+<Cards>
+  <Card title="AI 內容生成" href="/docs/ai-content" />
+  <Card title="整合設定" href="/docs/integrations" />
+  <Card title="設定中心" href="/docs/settings" />
+</Cards>

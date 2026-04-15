@@ -1,136 +1,265 @@
 ---
 title: 帳號與計費
-description: 管理你的訂閱方案、帳號設定和團隊成員
+description: 對齊目前個人設定、組織設定與組織 billing 頁的實際分工，說明帳號、組織、品牌與方案管理的關係
 ---
 
+## 先講結論：帳號與計費不是一頁，而是三層畫面
+
+目前產品裡和帳號、組織、計費有關的資訊，分散在三個層級：
+
+| 層級 | 實際路由型態 | 主要處理內容 |
+| --- | --- | --- |
+| 個人帳號層 | `/settings/*` | 你的 profile、security、notifications、preferences、organizations |
+| 組織設定層 | `/settings/{portalId}/{tab}` | 組織 overview、teams 與組織級治理設定 |
+| 組織 billing 層 | `/settings/{portalId}/billing/*` | 方案、使用量、發票、付款方式、取消與管理訂閱流程 |
+
 <Callout type="info">
-  訂閱升級流程會導向 Stripe 或 TapPay 結帳頁（依環境而定）；取消訂閱與發票下載目前尚未完整開放自助操作，請來信 [support@ethorx.com](mailto:support@ethorx.com) 協助。
+  文件裡若提到「方案」或「配額」，預設都是指組織層，不是品牌層。
 </Callout>
 
-## 帳號架構說明
+---
 
-Otlex 使用三層組織架構：
+## 三層畫面各自負責什麼？
 
+### 1. 個人帳號層：管理你自己
+
+目前個人設定頁會落在 `/settings/*`，常見入口包括：
+
+- `/settings/profile`
+- `/settings/security`
+- `/settings/notifications`
+- `/settings/preferences`
+- `/settings/organizations`
+
+雖然舊的 `/account/*` 導覽仍存在，但實際說明時應以 `/settings/*` 為主。
+
+這一層處理的是：
+
+- 你的登入帳號與個人資料
+- 你的安全設定
+- 你的通知與偏好
+- 你目前加入了哪些 organization
+
+### 2. 組織設定層：管理 organization 本身
+
+組織設定頁的實際路由格式是：
+
+```txt
+/settings/{portalId}/{tab}
 ```
-帳號（User Account）
-  └── 組織（Organization）
-        ├── 品牌 A（Brand）
-        ├── 品牌 B（Brand）
-        └── 團隊成員（Members）
+
+目前實作中的 tab 包含：
+
+- `overview`
+- `branding`
+- `teams`
+- `domain-settings`
+- `ai-governance`
+- `agent-credentials`
+- `ai-providers`
+
+其中 `overview` 與 `teams` 是所有可進入組織設定的人最常碰到的頁面；其餘 tab 會依角色決定是否顯示。
+
+### 3. 組織 billing 層：處理方案與付款
+
+計費頁是組織層內的獨立區塊，不和 `overview` 混在一起。常見路由有：
+
+```txt
+/settings/{portalId}/billing
+/settings/{portalId}/billing/invoices
+/settings/{portalId}/billing/payment
 ```
 
-### 各層級說明
+這裡才是實際處理以下事情的地方：
 
-| 層級 | 說明 | 管理內容 |
-|-----|------|---------|
-| **帳號** | 你的個人登入帳號 | 個人資料、密碼、登入方式 |
-| **組織** | 公司或團隊的最高層級 | 訂閱方案、計費、成員管理 |
-| **品牌** | 代表一個網站/品牌 | SEO 數據、內容、整合設定 |
+- 看目前方案
+- 比較方案
+- 看 billing alert 與同步狀態
+- 進 Stripe checkout 或 billing portal
+- 看 invoices
+- 看 payment method 相關資訊
 
-## 帳號管理
+---
 
-你可以在 App 的「帳號設定」頁管理個人資料與安全設定：
+## 帳號、組織、品牌之間的正確關係
 
-| 設定項目 | 說明 |
-|---------|------|
-| **個人資料** | 顯示名稱、頭像等 |
-| **安全設定** | 密碼變更、登入方式管理 |
-| **通知偏好** | 設定通知接收方式 |
-| **組織管理** | 管理所屬的組織 |
-| **偏好設定** | 介面語言、時區等個人化設定 |
+### 你的帳號
 
-## 組織管理
+你的帳號代表你這個人。你可以同時屬於多個 organization。
 
-### 成員管理
+### 組織
 
-管理組織內的團隊成員：
+組織是方案、配額、成員與治理規則的承載層。多數「誰能做什麼」與「可以用多少額度」都掛在這裡。
 
-| 功能 | 說明 |
-|-----|------|
-| 邀請成員 | 透過 Email 邀請新成員 |
-| 設定角色 | 指派 Owner/Admin/Member/Viewer 角色 |
-| 調整權限 | 變更現有成員的角色 |
-| 移除成員 | 從組織移除成員 |
+### 品牌
 
-詳細說明請參考 [邀請團隊成員](/docs/account-billing/invite-members)。
+品牌是實際工作的空間，例如網站設定、整合、SEO 任務、內容與工具都在品牌層操作。但品牌本身通常沿用組織的方案限制。
 
-## 訂閱與計費
+最重要的幾個判斷：
 
-### 查看目前方案
+- 訂閱是掛在 organization，不是掛在 brand
+- 品牌是工作空間，不是計費單位
+- 同一個使用者可以屬於多個 organization，所以個人帳號頁一定要能列出多個組織
 
-1. 進入「設定」>「方案與計費」
-2. 查看目前訂閱狀態：
+---
 
-| 資訊 | 說明 |
-|-----|------|
-| 目前方案 | Free / Starter / Pro / Enterprise（以 App 顯示為準） |
-| 計費週期 | 依 App 顯示為準 |
-| 下次扣款日 | 下一次自動扣款的日期 |
-| 用量統計 | SEO 審查次數、AI 生成點數使用情況 |
+## 你最常會在哪裡碰到帳務與組織資訊？
 
-### 用量監控
+### `Settings → Organizations`
 
-即時追蹤各項功能的使用量：
+這是個人帳號層裡最重要的組織總覽頁。根據目前實作，這頁會分成三塊：
 
-| 項目 | 顯示內容 |
-|-----|---------|
-| SEO 審查 | 已使用 / 總配額 |
-| AI 生成點數 | 已使用 / 總配額 |
-| 品牌數 | 已建立 / 上限 |
-| 成員數 | 已加入 / 上限 |
-| 資料保留 | 歷史數據保留天數 |
+- 我的 organizations 與方案
+- 我的 teams
+- 可用方案列表
 
-用量接近上限時是否會出現提醒，會依你的環境與權限設定而定；以 App 顯示為準。
+其中「我的 organizations 與方案」這塊會顯示：
 
-### 升級與降級
+- organization 名稱
+- plan 與 billing cycle
+- 你目前使用到的品牌數
+- 你的角色
+- 狀態
+- `Manage Subscription` 按鈕
 
-- **升級/降級**：目前透過 Stripe 或 TapPay 結帳頁進行（依環境而定，計費週期與生效時間以結帳頁顯示為準）。
-- **取消訂閱**：目前尚未在 App 內完整開放，請來信 [support@ethorx.com](mailto:support@ethorx.com) 協助處理。
+如果你同時在多個 organization 工作，這通常是第一個要看的頁。
 
-詳細說明請參考 [管理訂閱](/docs/account-billing/manage-subscription)。
+### Organization `Overview`
 
-## 付款方式
+`/settings/{portalId}/overview` 不是完整 billing 頁，而是組織摘要頁。這裡目前會放：
 
-Otlex 支援以下付款管道（依環境而定）：
+- subscription summary
+- 目前方案狀態
+- `Manage` 按鈕，導去 billing
+- 6 張 limits cards
 
-| 付款管道 | 說明 |
-|---------|------|
-| **Stripe** | 信用卡/簽帳卡付款，可用卡別以 Stripe 結帳頁顯示為準 |
-| **TapPay** | 台灣本地付款（依環境啟用） |
+這 6 張限制卡目前包括：
 
-若你需要發票/請款/合約協助，請來信 [support@ethorx.com](mailto:support@ethorx.com)。
+- Current Plan
+- Scrape Limit
+- Monthly Limit
+- Brand Limit
+- Member Limit
+- Content Limit
 
-## 資料與隱私
+所以如果你想先看組織目前大概的額度與方案狀態，先看 `Overview` 很合適。
 
-### 資料保留
+### Organization `Billing`
 
-資料保留規則會依你的方案、合約與權限而不同；以 App 顯示與管理員提供的資訊為準。
+真正處理付款、發票與方案切換的，還是 `/settings/{portalId}/billing` 這一層。
 
-### 資料匯出
+實務上可以把 `Overview` 理解成：
 
-你隨時可以匯出你的資料：
+- 摘要
+- 導流
+- 限制說明
 
-- SEO 審查報告
-- 關鍵字追蹤數據
-- AI 生成的內容
-- 帳號設定
+把 `Billing` 理解成：
 
-### 帳號刪除
+- 實際操作方案
+- 實際處理帳單
+- 實際進 payment / invoices 子頁
 
-目前尚未提供自助刪除帳號的入口。如需刪除帳號或資料，請來信 [support@ethorx.com](mailto:support@ethorx.com) 協助處理（會依公司/合約政策確認資料保留與刪除範圍）。
+---
 
-## 常見問題
+## 哪些頁面會因角色不同而不一樣？
 
-### 忘記密碼怎麼辦？
+### 個人帳號層
 
-1. 在登入頁點擊「忘記密碼」
-2. 輸入註冊 Email
-3. 收取重設密碼信件
-4. 設定新密碼
+個人帳號層通常都能看到，但內容是「和你本人有關」。
 
-### 需要協助怎麼辦？
+### 組織設定層
 
-若你遇到「沒有看到某個按鈕/頁面」或需要進行計費、發票、成員權限調整等操作，請來信 [support@ethorx.com](mailto:support@ethorx.com) 協助（不同環境的開放範圍可能不同）。
+`overview` 與 `teams` 是比較基礎的組織頁。其他像：
+
+- `branding`
+- `domain-settings`
+- `ai-governance`
+- `agent-credentials`
+- `ai-providers`
+
+會依你是不是 tenant admin 或更高權限決定是否顯示。
+
+### billing 層
+
+你是否能看到完整管理按鈕、能否進一步修改付款方式或取消方案，也會依：
+
+- 你的組織角色
+- 目前 subscription provider
+- 當前部署環境
+
+而有差異。
+
+<Callout type="info">
+  如果文件提到某個流程，但你畫面裡沒有按鈕，先優先判斷為角色或環境差異，不要先假設文件寫錯。
+</Callout>
+
+---
+
+## 哪些事情通常可自助完成？
+
+### 通常可自助
+
+- 查看自己所在的 organization 與方案狀態
+- 查看組織 overview 的限制資訊
+- 從 plan comparison 進 checkout
+- 進 invoices / payment 子頁
+- 開啟 Stripe billing portal 做管理
+
+### 視 provider 或環境而定
+
+- 是否能直接修改付款方式
+- 是否能直接取消訂閱
+- 是否能直接下載 invoice
+- 是否能在 UI 內看到完整成員邀請入口
+
+### 常見 support-assisted
+
+- 非標準 provider 的取消流程
+- 權限異常或角色修正
+- 特殊帳務需求
+- 某些組織層治理設定的例外處理
+
+---
+
+## 最容易搞混的四件事
+
+### 1. 個人 Organizations 頁不是單一組織設定頁
+
+它是在列出「你參與哪些 organization」以及你和這些組織的關係。
+
+### 2. `Overview` 不是 `Billing`
+
+`Overview` 是摘要與限制卡。
+`Billing` 才是實際處理方案、付款與發票。
+
+### 3. 品牌配額不是品牌自己獨立買的方案
+
+品牌只是使用組織的配額與限制。
+
+### 4. 多組織使用者最容易進錯組織的 billing 頁
+
+當你同時屬於多個 organization 時，看到 `Manage Subscription` 時要先確認它對應的是哪個 `portalId`。
+
+---
+
+## 建議怎麼看這一區最不容易迷路？
+
+### 如果你想知道自己目前屬於哪些 organization
+
+先看這一頁說明，然後打開 `Settings → Organizations` 對照你實際看到的 organization cards、team 區塊與 plan 區塊。
+
+### 如果你想比較或切換方案
+
+看：[方案比較](/docs/account-billing/plans)
+
+### 如果你想處理付款、發票或訂閱管理
+
+看：[管理訂閱](/docs/account-billing/manage-subscription)
+
+### 如果你想理解成員邀請與受邀加入流程
+
+看：[邀請團隊成員](/docs/account-billing/invite-members)
 
 ## 下一步
 

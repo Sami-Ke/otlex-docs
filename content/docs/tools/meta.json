@@ -3,8 +3,14 @@
   "pages": [
     "index",
     "faq-schema",
+    "structured-data",
     "internal-links",
     "keyword-research",
-    "content-duplication"
+    "research-vault",
+    "content-duplication",
+    "content-decay",
+    "gsc-explorer",
+    "brand-mentions",
+    "catalog-optimizer"
   ]
 }

@@ -1,0 +1,300 @@
+---
+title: Sentinel
+description: 對齊 `/sentinel` 頁面的實際監控介面，說明 dashboard widget、severity tabs、篩選、已讀機制、事件卡與分頁
+---
+
+## Sentinel 是什麼？它不是新的審查工具，而是變化監控層
+
+Sentinel 的實際品牌路由是：
+
+```txt
+/{portalId}/{brandSlug}/sentinel
+```
+
+它不是拿來重跑 SEO 審查，也不是直接產生修正建議，而是把兩次審查之間偵測到的變化整理成事件流。
+
+你可以把它理解成：
+
+- [SEO 審查](/docs/seo-audit) 是建立檢查結果
+- [排程審查](/docs/seo-audit/scheduled-audits) 是持續產生新快照
+- `Sentinel` 是把快照之間的變化做成可巡檢的事件清單
+
+<Callout type="warning">
+  Sentinel 不是完整報告頁。它顯示的是變化事件，不會取代 audit detail、recommendations 或 site configuration。
+</Callout>
+
+---
+
+## 這個功能有兩個實際入口
+
+### 入口 1：Dashboard 摘要卡
+
+如果品牌在過去 7 天內有變化事件，dashboard overview 會顯示 `SEO 變化監控` widget。這張卡會顯示：
+
+- 過去 7 天總變化數
+- `critical`
+- `warning`
+- `positive`
+- `查看全部變化`
+
+如果過去 7 天沒有事件，這張 widget 不會出現。
+
+### 入口 2：完整 Sentinel 頁
+
+進到完整頁後，才會看到：
+
+- URL 搜尋
+- 日期區間
+- `全部 / 需注意 / 正向` tabs
+- 變化事件卡
+- `全部已讀`
+- 分頁
+
+---
+
+## 頁面目前有哪些主要狀態？
+
+### 狀態 A：載入中
+
+變化清單在載入時，頁面不會先顯示空表，而是出現 4 張 skeleton cards。
+
+### 狀態 B：有事件
+
+這是最完整的狀態，會顯示：
+
+- page header
+- filter bar
+- severity tabs
+- 事件卡列表
+- pagination
+
+### 狀態 C：空狀態
+
+如果目前沒有符合條件的變化，頁面會顯示空狀態，文案會明確提醒你：
+
+- 可能還沒有足夠的審查差異
+- 可以先去建立排程審查
+
+所以空狀態通常代表「目前沒有可比對的變化」，不一定是錯誤。
+
+---
+
+## 頁首有哪些資訊與動作？
+
+Page header 目前固定顯示：
+
+- 標題 `SEO 變化監控`
+- 說明文
+- 右上角的 `全部已讀` 按鈕
+
+### `全部已讀` 什麼時候才會出現？
+
+只有當 summary 裡的 `unacknowledged` 大於 0 時，這個按鈕才會出現。
+
+它的真正作用是：
+
+- 把目前品牌的未讀變化事件標成已讀
+- 不會刪除事件
+- 不會把事件從歷史清單中移除
+
+---
+
+## 篩選列目前只有兩種條件
+
+### 1. URL Search
+
+這個搜尋框會對 `target_url` 做包含式比對，適合拿來看：
+
+- 單一網址
+- 單一路徑
+- 某個目錄片段
+
+### 2. Date Range
+
+日期範圍是直接套在 `detected_at` 上，適合縮小巡檢時間窗。
+
+### 一個很重要的實作細節
+
+只要你改了：
+
+- tab
+- URL 搜尋
+- 日期區間
+
+頁面都會把分頁重設回第 1 頁。
+
+這能避免你停留在舊頁碼，結果看起來像「沒資料」。
+
+---
+
+## 三個 tabs 實際怎麼分工？
+
+| Tab | 實際用途 |
+| --- | --- |
+| `全部` | 看所有變化事件 |
+| `需注意` | 優先看 `critical + warning` |
+| `正向` | 只看 `positive` |
+
+目前頁面沒有獨立的 `info` tab，所以 `info` 類事件只會留在 `全部` 裡。
+
+### tab 上的數字怎麼來？
+
+- `全部` 顯示 summary 的總數
+- `需注意` 顯示 `critical + warning`
+- `正向` 顯示 `positive`
+
+所以 tab 本身就是第一層 triage。
+
+---
+
+## 事件卡目前會顯示哪些內容？
+
+每筆變化事件目前會顯示成一張卡，內容包含：
+
+- severity badge
+- change type
+- 如果 `change_detail.changePercent` 存在，顯示漲跌百分比
+- target URL
+- old value / new value
+- 相對時間
+
+### severity badge 目前可能有哪些值？
+
+- `critical`
+- `warning`
+- `positive`
+- `info`
+
+### old / new value 怎麼顯示？
+
+如果事件同時有舊值與新值，卡片會用：
+
+```txt
+old value -> new value
+```
+
+的方式呈現；如果只有其中一個值，卡片只顯示可用的那一側。
+
+### 相對時間會依語系改變
+
+卡片上的時間不是寫死文案，而是根據目前語系顯示相對時間，例如：
+
+- 幾分鐘前
+- 幾小時前
+- 幾天前
+
+---
+
+## 每張事件卡有哪些動作？
+
+### `查看審計詳情`
+
+只有當事件帶有 `job_id` 時，卡片才會顯示這個按鈕。
+
+按下後會直接跳到：
+
+```txt
+/{portalId}/{brandSlug}/seo-audit/{jobId}
+```
+
+所以不是每一筆事件都能往下跳 audit detail。
+
+### `已讀`
+
+只有在 `acknowledged = false` 時，單筆卡片才會顯示 `已讀`。
+
+標成已讀後：
+
+- 卡片不會消失
+- 卡片會降低 opacity
+- 它仍然留在歷史清單裡
+
+這代表 `已讀` 只是在管理閱讀狀態，不是在表示事件已經修完。
+
+---
+
+## 分頁目前怎麼運作？
+
+Sentinel 目前的清單固定：
+
+- 每頁 20 筆
+- 依 `detected_at desc` 排序
+
+只有當總筆數超過 20 時，頁面底部才會顯示 pagination。
+
+分頁列會顯示：
+
+- 目前顯示的起訖範圍
+- 總筆數
+- `上一頁`
+- `下一頁`
+
+---
+
+## 這頁最適合怎麼用？
+
+### 工作流 A：每天先掃 `需注意`
+
+1. 先進 `Sentinel`。
+2. 切到 `需注意`。
+3. 先看 `critical` 與 `warning`。
+4. 需要時跳進對應 audit detail。
+5. 把需要追蹤的項目轉到 [任務管理](/docs/task-management)。
+
+### 工作流 B：只追某個重要目錄
+
+1. 在 URL Search 輸入目標路徑。
+2. 搭配日期區間縮小範圍。
+3. 只巡檢這段時間的特定頁群變化。
+4. 發現異常再回 SEO Audit 深挖。
+
+### 工作流 C：巡檢後整理未讀
+
+1. 先看當天新增事件。
+2. 已經確認過的項目標成已讀。
+3. 把真正需要處理的事件留下來。
+4. 保持未讀數量代表「還沒 triage 完的事件」，而不是全部歷史。
+
+---
+
+## 和哪些模組一起用最有效？
+
+| 模組 | 怎麼配合 |
+| --- | --- |
+| [SEO 審查](/docs/seo-audit) | 查看事件背後的完整檢查結果 |
+| [排程審查](/docs/seo-audit/scheduled-audits) | 沒有持續產生快照，Sentinel 很難累積穩定變化 |
+| [任務管理](/docs/task-management) | 把重要事件轉成可追蹤工作 |
+| [Dashboard](/docs/dashboard) | 先用 7 天摘要卡快速發現近期異常 |
+
+---
+
+## 常見問題
+
+### Sentinel 是即時監控嗎？
+
+不是傳統意義上的即時 crawler。它依賴系統已產生的變化事件，所以通常和 SEO audit / scheduled audit 高度相關。
+
+### 為什麼有些事件能跳 audit，有些不行？
+
+因為只有帶 `job_id` 的事件才有單一對應 audit。
+
+### 把事件標成已讀後，之後還看得到嗎？
+
+看得到。只是卡片會變淡，而且不再算未讀。
+
+### 為什麼我完全沒看到事件？
+
+常見原因包括：
+
+- 還沒建立排程審查
+- 尚未累積足夠快照差異
+- 篩選條件太窄
+
+## 下一步
+
+<Cards>
+  <Card title="SEO 審查" href="/docs/seo-audit" />
+  <Card title="排程審查" href="/docs/seo-audit/scheduled-audits" />
+  <Card title="任務管理" href="/docs/task-management" />
+  <Card title="Dashboard" href="/docs/dashboard" />
+</Cards>

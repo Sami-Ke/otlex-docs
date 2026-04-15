@@ -1,269 +1,283 @@
 ---
 title: 整站審查
-description: 檢查全站共用設定與技術 SEO 基礎，確保網站 SEO 基礎架構正確
+description: 對齊目前 `Recommendations → Site Configuration` 的實際畫面，說明站級檢查卡、first-run scaffold、detail sheet、recommendations 與匯出
 ---
 
-## 什麼是整站審查？
+## 先講清楚：現在的「整站審查」在哪裡？
 
-整站審查（Site Audit）檢查的是**網站層級**的設定，而非單一頁面。這些設定影響整個網站的 SEO 表現，是 SEO 的基礎架構。
-
-### 與單頁審查的差異
-
-| 項目 | 單頁審查 | 整站審查 |
-|-----|---------|---------|
-| 檢查範圍 | 單一頁面 | 整個網站 |
-| 檢查內容 | 內容、Meta、Schema | 技術設定、檔案配置 |
-| 執行時間 | 30秒-2分鐘 | 1-5分鐘 |
-| 適用時機 | 頁面優化、發文前檢查 | 網站上線、定期健檢 |
-
-## 檢查項目詳解
-
-### robots.txt
-
-`robots.txt` 是告訴搜尋引擎哪些頁面可以爬取、哪些不行的檔案。
-
-**檢查項目：**
-
-| 項目 | 說明 | 影響程度 |
-|-----|------|---------|
-| 檔案是否存在 | 根目錄是否有 robots.txt | 高 |
-| 語法正確性 | 是否有語法錯誤 | 高 |
-| 重要頁面封鎖 | 是否意外封鎖了重要頁面 | 高 |
-| Sitemap 宣告 | 是否包含 Sitemap 連結 | 中 |
-| 重複規則 | 是否有衝突或重複的規則 | 低 |
-
-**常見問題與修復：**
+目前版本中，整站層級的設定檢查不是獨立工具首頁，而是在 SEO Audit detail 裡的：
 
 ```txt
-# 錯誤範例：封鎖了所有頁面
-User-agent: *
-Disallow: /
-
-# 正確範例
-User-agent: *
-Allow: /
-Disallow: /admin/
-Disallow: /private/
-
-Sitemap: https://example.com/sitemap.xml
+Recommendations → Site Configuration
 ```
 
-### sitemap.xml
+也就是說，你不是切一個獨立的「Site Audit 模式」，而是：
 
-Sitemap 幫助搜尋引擎發現並了解網站的頁面結構。
+1. 先進入某次 SEO Audit
+2. 切到 `Recommendations`
+3. 再打開 `Site Configuration`
 
-**檢查項目：**
+## 這個 subtab 在解決什麼問題？
 
-| 項目 | 說明 | 影響程度 |
-|-----|------|---------|
-| 檔案是否存在 | 根目錄是否有 sitemap.xml | 高 |
-| 格式正確性 | XML 格式是否有效 | 高 |
-| URL 有效性 | 列出的 URL 是否可訪問 | 高 |
-| lastmod 日期 | 是否有更新日期且正確 | 中 |
-| 頁面涵蓋度 | 是否包含所有重要頁面 | 中 |
-| 404 頁面 | 是否包含已不存在的頁面 | 中 |
+它不是分析某一篇文章的內容品質，而是在檢查整個網站層級的基礎設定是否到位，特別是搜尋引擎與 AI crawler 會直接參考的站級檔案。
 
-**正確格式範例：**
+目前這裡最核心的檢查包括：
 
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://example.com/</loc>
-    <lastmod>2024-01-15</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://example.com/about</loc>
-    <lastmod>2024-01-10</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-</urlset>
-```
+- `llms.txt`
+- `robots.txt` 是否對 AI / crawler 友善
+- `sitemap.xml`
+- `favicon`
 
-### llms.txt
+此外還會一起呈現：
 
-`llms.txt` 是給 AI 爬蟲（如 GPTBot、ClaudeBot）的指引檔案，說明網站內容供 AI 參考。
+- site health score 與頁面統計
+- site-level recommendations
+- catalog status
+- HTML / PDF report 匯出
 
-**檢查項目：**
+## 頁面骨架怎麼讀？
 
-| 項目 | 說明 | 影響程度 |
-|-----|------|---------|
-| 檔案是否存在 | 根目錄是否有 llms.txt | 中 |
-| 格式正確性 | 是否符合 llms.txt 規範 | 中 |
-| 內容完整性 | 是否提供足夠的網站資訊 | 低 |
+這個 subtab 主要由幾塊組成：
 
-**基本範例：**
+| 區塊 | 實際用途 |
+| --- | --- |
+| Site page stats | 顯示站級 health score 與頁面統計 |
+| Site config header | 執行檢查、刷新、匯出報告 |
+| Last check alert | 顯示最後檢查時間 |
+| Website files config | 四張可點擊的站級檢查卡 |
+| Catalog status | 補充站級 readiness 狀態 |
+| Site recommendations | 列出與站級問題相關的建議 |
+| Site check detail sheet | 點卡後打開的詳細說明與建議 |
 
-```txt
-# Example Company
-> A brief description of what your company does
+## 這頁有哪些狀態？
 
-## About
-We are a technology company focused on...
+### 狀態 A：已有 site audit 資料
 
-## Products
-- Product A: Description
-- Product B: Description
+如果 site audit 已經存在，頁面會顯示完整的 site stats、站級檢查卡、catalog status 與 recommendations。
 
-## Contact
-- Website: https://example.com
-- Email: contact@example.com
-```
+### 狀態 B：還沒有 site audit，但 pipeline 已有進度
 
-<Callout type="info">
-  **llms.txt 是新興標準**：雖然不是所有 AI 搜尋引擎都支援，但建立這個檔案可以幫助 AI 更好地理解你的網站。
-</Callout>
+如果還沒有正式 site audit 結果，但系統偵測到抓取、分析或 audit pipeline 正在進行，就會顯示 **first-run scaffold**。
 
-### Favicon
+### 狀態 C：還沒有任何結果，也沒有在跑
 
-Favicon 是顯示在瀏覽器分頁、書籤的網站小圖示。
+若目前既沒有 site audit 資料，也沒有抓取 / 分析 / audit 活動，則會顯示 empty state，引導你執行第一次檢查。
 
-**檢查項目：**
+## Site config header 目前有哪些按鈕？
 
-| 項目 | 說明 | 影響程度 |
-|-----|------|---------|
-| 是否存在 | 是否有 favicon 設定 | 低 |
-| 格式正確 | 是否使用支援的格式 | 低 |
-| Apple Touch Icon | 是否設定 iOS 圖示 | 低 |
-| 尺寸完整 | 是否提供多種尺寸 | 低 |
+header 目前會顯示：
 
-### HTTPS 與安全性
+- `Run Audit`
+- `Refresh`
+- `Export HTML`
+- `Export PDF`
 
-**檢查項目：**
+### 哪些按鈕不是永遠都會出現？
 
-| 項目 | 說明 | 影響程度 |
-|-----|------|---------|
-| HTTPS 啟用 | 網站是否使用 HTTPS | 高 |
-| HTTP 導向 | HTTP 是否正確導向 HTTPS | 高 |
-| 混合內容 | 是否有 HTTP 資源在 HTTPS 頁面 | 中 |
-| HSTS 設定 | 是否啟用 HSTS | 低 |
-| SSL 憑證 | 憑證是否有效、未過期 | 高 |
+`Export HTML` / `Export PDF` 只有在**已經有 audit data** 時才會出現。  
+如果目前還沒有結果，header 只會保留 `Run Audit` 與 `Refresh`。
 
-### 其他全站檢查
+### `Run Audit` 執行時會怎樣？
 
-| 項目 | 說明 |
-|-----|------|
-| **預設 Meta Tags** | 是否有全站預設的 Title/Description 模板 |
-| **語言設定** | html lang 屬性是否正確設定 |
-| **字元編碼** | 是否宣告 UTF-8 編碼 |
-| **Viewport** | 是否有行動裝置 viewport 設定 |
+執行中按鈕會進入 loading 狀態，並在完成後重新刷新：
 
-## 執行整站審查
+- `site-audit-result`
+- `site-recommendations`
+- 最新 scraping job
+- unanalyzed pages stats
 
-### 步驟
+因此它不是只更新一張卡，而是刷新整個 site config 視角需要的資料。
 
-1. 進入「AI Search 審查」頁面
-2. 切換到「整站」分頁
-3. 確認要審查的網站（會顯示目前品牌的網址）
-4. 點擊「執行整站審查」
-5. 等待檢查完成（通常 1-5 分鐘）
+## Site page stats 在什麼時候會出現？
 
-### 審查過程
+只有在 `siteAudit` 存在時，最上方才會出現 `SitePageStatsCard`。  
+這裡通常會幫你快速掌握：
 
-1. **robots.txt 檢查**：讀取並解析 robots.txt
-2. **sitemap.xml 檢查**：讀取並驗證 sitemap
-3. **llms.txt 檢查**：檢查 AI 爬蟲指引
-4. **安全性檢查**：測試 HTTPS 和安全設定
-5. **其他檔案檢查**：favicon、manifest 等
-6. **生成報告**：彙整所有檢查結果
+- health score
+- 站級可用頁面量
+- 整體健康狀態摘要
 
-## 解讀結果
+如果你一進來就沒看到這區，通常代表還沒有 site audit result。
 
-### 狀態標示
+## first-run scaffold 是什麼？
 
-| 狀態 | 說明 | 建議行動 |
-|-----|------|---------|
-| ✅ **Pass** | 檢查通過 | 無需處理 |
-| ⚠️ **Warning** | 有改善空間 | 建議改善 |
-| ❌ **Fail** | 有問題需要修復 | 儘快修復 |
-| ⏭️ **Skip** | 無法檢查 | 確認權限或設定 |
+first-run scaffold 不是單純的空白骨架，而是根據目前 pipeline 進度動態推導出來的引導區塊。
 
-### 整站健康分數
+### 它會顯示哪些階段？
 
-整站審查會產生一個 0-100 的健康分數：
+目前有四個階段：
 
-| 分數範圍 | 評級 | 說明 |
-|---------|------|------|
-| 90-100 | 🟢 優秀 | 基礎設定完善 |
-| 70-89 | 🟡 良好 | 有小問題需處理 |
-| 50-69 | 🟠 中等 | 有重要問題需修復 |
-| 0-49 | 🔴 待改善 | 基礎設定有嚴重問題 |
+- `scraping`
+- `analysis`
+- `audit`
+- `ready`
 
-### 優先處理順序建議
+### 進度是怎麼估的？
 
-1. **🔴 HTTPS 問題**：影響排名和使用者信任
-2. **🔴 robots.txt 封鎖問題**：可能導致頁面無法被索引
-3. **🟡 sitemap.xml 問題**：影響爬蟲效率
-4. **🟡 404 頁面清理**：浪費爬蟲預算
-5. **🟢 llms.txt 新增**：提升 AI 搜尋可見度
-6. **🟢 Favicon 設定**：影響較小但易修復
+它會綜合：
 
-## 常見問題修復指南
+- 最新 scraping job
+- audit jobs
+- unanalyzed / analyzing / auditing 統計
 
-### robots.txt 不存在
+換算出 progress percent，而不是單純固定顯示 50%。
 
-在網站根目錄建立 `robots.txt` 檔案：
+### scaffold 內會看到哪些數字？
 
-```txt
-User-agent: *
-Allow: /
+目前會顯示：
 
-# 封鎖不需要索引的目錄
-Disallow: /admin/
-Disallow: /api/
-Disallow: /private/
+- `pages discovered`
+- `analysis queued`
+- `audit queued`
+- `reports ready`
 
-# Sitemap 位置
-Sitemap: https://yoursite.com/sitemap.xml
-```
+如果符合條件，還會顯示一塊 AI Readiness quick insight，包括：
 
-### sitemap.xml 包含 404 頁面
+- average score
+- 已分析頁數
+- grade distribution
+- top issue
 
-1. 檢查報告中列出的 404 URL
-2. 從 sitemap.xml 中移除這些 URL
-3. 如果使用 CMS，重新生成 sitemap
-4. 重新執行整站審查確認
+### 這個 scaffold 的用途是什麼？
 
-### HTTP 未導向 HTTPS
+它的作用是讓你在正式報告還沒生成前，先知道：
 
-在伺服器設定中加入導向規則：
+- 資料已經走到哪一步
+- 現在卡在抓取、分析還是 audit
+- 是否值得先等一下，而不是重複點 `Run Audit`
 
-**Apache (.htaccess)**
-```apache
-RewriteEngine On
-RewriteCond %{HTTPS} off
-RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-```
+## Last check alert 怎麼用？
 
-**Nginx**
-```nginx
-server {
-    listen 80;
-    server_name example.com;
-    return 301 https://$server_name$request_uri;
-}
-```
+當 `siteAudit.checked_at` 存在時，頁面會顯示最後檢查時間。  
+這很重要，因為你應該先判斷：
 
-### 缺少 llms.txt
+- 這份結果是不是過舊
+- 你剛修的 `robots.txt` / `sitemap.xml` 是否已經被納入新檢查
 
-在網站根目錄建立 `llms.txt` 檔案，內容參考上方範例。
+如果時間很舊，先刷新或重跑，通常比直接看建議更有價值。
 
-## 定期執行建議
+## Website files config：四張檢查卡怎麼讀？
 
-| 情況 | 建議頻率 |
-|-----|---------|
-| 網站穩定運作 | 每月一次 |
-| 近期有技術變更 | 變更後立即執行 |
-| 網站改版後 | 改版後立即執行 |
-| 發現索引問題 | 立即執行排查 |
+這一區目前固定有四張卡：
+
+- `llms.txt`
+- `robots.txt`
+- `sitemap.xml`
+- `favicon`
+
+每張卡都會顯示：
+
+- icon
+- 標題
+- 描述
+- 狀態
+
+而且都可以點開 detail sheet。
+
+### 目前四張卡的定位
+
+| 卡片 | 主要在看什麼 |
+| --- | --- |
+| `llms.txt` | 是否存在可供 LLM / AI crawler 參考的站級檔案 |
+| `robots.txt` | 是否對 crawler / AI 友善，而不是只是「有這個檔案」 |
+| `sitemap.xml` | 是否有站點索引入口 |
+| `favicon` | 站級完整度的一部分 |
+
+## 點卡後的 detail sheet 會顯示什麼？
+
+點擊任一站級檢查卡後，會打開 `SiteCheckDetailSheet`。  
+這個 sheet 不只是 pass / fail 展示，而是會帶出完整解讀上下文。
+
+### sheet 內包含哪些資訊？
+
+- 檢查名稱與描述
+- 狀態 badge
+- `Why important`
+- 相關 recommendations
+- 如果檢查通過，且檔案可定位，會出現 `View File`
+
+### recommendations 會怎麼分組？
+
+目前 sheet 會把相關建議拆成三組：
+
+- `Priority Action`
+- `Quick Win`
+- `Other Suggestions`
+
+### recommendation card 還會顯示什麼？
+
+每張建議卡可能包含：
+
+- severity badge
+- summary
+- estimated time
+- impact score
+- effort score
+- `What to do`
+- steps
+
+因此這個 sheet 的重點不是知道「有問題」，而是知道「要怎麼處理」。
+
+## Site recommendations 區塊怎麼搭配使用？
+
+站級卡片幫你從檔案切入，`Site recommendations` 則讓你從建議列表切入。  
+通常最有效的方式是：
+
+1. 先看哪張卡 failed / unknown
+2. 點開 detail sheet 看為什麼重要
+3. 再回 recommendations 區塊逐一處理相關建議
+
+這樣比直接從一長串建議開始看，通常更快聚焦。
+
+## Catalog status 為什麼也在這裡？
+
+因為 `Site Configuration` 不只看四個站級檔案，也想補足網站整體 readiness。  
+`Catalog status` 讓你在同一個 subtab 裡，同步看到較廣義的站級健康訊號，而不用再切頁。
+
+## 哪些情況最值得重跑？
+
+以下情境很值得重跑 site config：
+
+- 你剛新增或修改 `llms.txt`
+- 你剛調整 `robots.txt`
+- 你剛重新生成或修正 `sitemap.xml`
+- 網站剛改版
+- 你剛處理完一批 site-level recommendations，想驗證是否已消失
+
+## 建議處理順序
+
+1. 先處理 `robots.txt` / `sitemap.xml` 這類高影響問題
+2. 再處理 `llms.txt`
+3. 最後補 `favicon` 與其他較次要項
+4. 重跑 site config check
+5. 再回 page-level recommendations 看還剩哪些問題
+
+這樣可以避免你只修頁面內容，卻忽略了整個網站共用層還沒打好。
+
+## 常見問題
+
+### 為什麼我看不到 `Export HTML` / `Export PDF`？
+
+通常是因為目前還沒有 site audit data。  
+這兩個匯出按鈕只會在已有結果時出現。
+
+### health score 看起來怪怪的，是不是資料錯了？
+
+不一定。site health score 會基於可用資料計算。  
+如果很多頁面沒有成功進入可用樣本，分數就不一定等於你直覺中的「全站平均」。
+
+### 點了卡片卻只看到少量建議，是正常的嗎？
+
+正常。detail sheet 只會帶入和該檢查卡相關的 recommendations，不是整站所有建議。
+
+### first-run scaffold 出現，是不是代表功能壞掉？
+
+不是。它通常代表系統偵測到抓取、分析或 audit pipeline 正在跑，但正式報告尚未完成。
 
 ## 下一步
 
 <Cards>
-  <Card title="執行單頁審查" href="/docs/seo-audit/first-audit" />
-  <Card title="設定定期審查" href="/docs/seo-audit/scheduled-audits" />
   <Card title="理解審查建議" href="/docs/seo-audit/understanding-recommendations" />
+  <Card title="執行第一次審查" href="/docs/seo-audit/first-audit" />
+  <Card title="AI Search 審查總覽" href="/docs/seo-audit" />
 </Cards>

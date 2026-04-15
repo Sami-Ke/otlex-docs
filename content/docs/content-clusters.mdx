@@ -1,0 +1,294 @@
+---
+title: Content Clusters
+description: 對齊 `content-clusters` 清單頁與 V2 詳情頁的實際區塊，說明分析 job、叢集管理、pillar 建議與內容機會 backlog
+---
+
+## 這個模組在解決什麼問題
+
+`Content Clusters` 不是單純的主題列表，它更像內容策略地圖。這個模組目前幫你做三件事：
+
+1. 把網站主題整理成叢集
+2. 告訴你哪些叢集最值得先投資
+3. 在單一叢集裡提供 pillar 建議與內容機會 backlog
+
+如果 [內容地圖](/docs/content-map) 偏頁面與連結視角，`Content Clusters` 更偏主題結構與內容策略視角。
+
+## 目前有哪些路由
+
+| 路由 | 用途 |
+|------|------|
+| `content-clusters` | 叢集總覽頁 |
+| `content-clusters/v2/:clusterId` | V2 叢集詳情頁 |
+| `content-clusters/:clusterId` | 舊版 / legacy fallback detail |
+
+<Callout type="info">
+  目前文件以 V2 清單與 V2 詳情頁為主。若系統讀到的是舊資料，清單頁仍可能顯示 legacy fallback 表格，這是目前程式中的相容路徑。
+</Callout>
+
+## 清單頁：第一屏不是表格，而是策略 Hub
+
+進入 `content-clusters` 後，第一屏是 `Content Clusters Hub`，不是馬上看到表格。
+
+### 如果已經有叢集資料
+
+第一屏會先顯示三張摘要卡：
+
+| 卡片 | 說明 |
+|------|------|
+| 主題總覽 | 目前共有多少叢集 |
+| 成長機會 | 機會分數高於門檻的叢集數量 |
+| 叢集狀態 | `active / confirmed / archived` 的分布 |
+
+另外還會顯示最近建立的叢集清單，方便你直接跳進詳情頁。
+
+### 如果還沒有資料
+
+第一屏會顯示：
+
+- `開始分析主題叢集`
+- 幾個 benefits，說明完成分析後能得到什麼
+
+這是首次使用時的啟動畫面。
+
+## 第二屏：真正的叢集管理區
+
+往下捲或按箭頭後，才會進入第二屏，也就是日常操作主體。
+
+### 這裡會出現哪些區塊
+
+| 區塊 | 用途 |
+|------|------|
+| Job Status Banners | 看分析工作是 queued、running、completed 還是 failed |
+| Cluster Coverage Summary | 快速看總叢集數、平均信心、機會數與需注意數 |
+| Strategy Summary Banner | 直接列出最值得先做的三個 priority actions |
+| Cluster Timeline | 看最近兩次分析的差異 |
+| Cluster List Body | 真正的叢集列表，或 legacy fallback 表格 |
+
+## Job Status Banners：不是只有「正在跑」而已
+
+這一塊目前會依分析狀態顯示不同 banner：
+
+| 狀態 | 會看到什麼 |
+|------|------|
+| queued | 已進佇列的提示 |
+| running | 進度 banner + pipeline tracker |
+| completed | 成功步驟數與耗時摘要 |
+| failed | 錯誤 banner 與錯誤訊息 |
+| already queued | 已有同類 job 在排隊的提示 |
+
+### pipeline tracker 目前會追哪些步驟
+
+目前 V2 分析流程大致會經過：
+
+- Page Identity
+- Query Index
+- Features & Embeddings
+- SERP Grounding
+- Cluster Formation
+- Pillar Analysis
+- Opportunities
+
+所以這裡不只是「有沒有在跑」，而是能看出分析現在跑到哪一段。
+
+## Coverage Summary：四張指標卡怎麼看
+
+目前會顯示這四個數字：
+
+| 指標 | 說明 |
+|------|------|
+| Total Clusters | 總叢集數 |
+| Avg Confidence | 模型對叢集品質的平均信心 |
+| High Opportunity | 機會分數高的叢集數 |
+| Needs Attention | 信心偏低、應進一步檢查的叢集數 |
+
+## Strategy Summary：最快回答「先做哪三個」
+
+這一塊不是再列一次全部叢集，而是只挑優先分數最高的前三個，並用不同符號表示建議方向：
+
+| 符號 / 狀態 | 意思 |
+|------|------|
+| `✓` | 可以直接往外擴內容 |
+| `→` | 建議先 review / confirm |
+| `⚠` | 信心偏低，可能需要拆分或重檢 |
+
+如果你每次打開頁面都在問「到底先處理哪個叢集」，先看這塊通常最快。
+
+## Timeline：不是單純歷史紀錄
+
+`Cluster Timeline` 會抓最近兩次成功分析，顯示：
+
+- 每次分析時間
+- 每次分析出多少 clusters
+- 新增 / 移除 / 未變動數量
+- pipeline steps 狀態
+
+所以它的用途不只是看「什麼時候跑過」，而是看內容策略盤點有沒有往前走。
+
+## Cluster List：真正的管理列表
+
+清單區目前支援這些 filter：
+
+| Filter | 實際對應 |
+|------|------|
+| All | 全部叢集 |
+| Candidate | V2 裡的 `active` 叢集 |
+| Confirmed | 已確認叢集 |
+| Archived | 已封存叢集 |
+
+### 你在列表中能做什麼
+
+- `View`：進詳情頁
+- `Confirm`：把叢集標成 confirmed
+- `Archive`：封存叢集
+
+### 一個要特別記住的對照
+
+UI 顯示 `Candidate`，但 V2 底層資料實際對應的是 `active`。所以如果你看到這兩個詞混用，不是文件錯，而是目前資料模型與 UI 命名的對應關係。
+
+## 如果只讀到 legacy data 會怎樣
+
+當 V2 沒資料但 legacy data 有資料時，頁面不會空白，而是會切成 legacy fallback 表格，顯示：
+
+- 叢集名稱
+- 狀態
+- 曝光量
+- 覆蓋率
+- 健康分數
+
+這代表目前系統有舊資料可讀，但尚未切到 V2 互動式詳情。
+
+## V2 詳情頁：單一叢集裡會看到哪些區塊
+
+進入 `content-clusters/v2/:clusterId` 後，頁面會依 detail data 組成完整的策略詳情頁。
+
+### 1. Header 與 Summary Stats
+
+最上方會先看到：
+
+- 返回清單
+- Confirm / Archive / Rename
+- 叢集名稱
+- 摘要指標
+
+摘要指標目前包含：
+
+- demand score
+- estimated volume
+- confidence
+- evidence
+- page count
+- core page count
+- query count
+
+### 2. Cluster Insights
+
+如果系統有識別出叢集層級的提醒，這裡會先顯示 insights，幫你快速知道這個叢集值得注意的是什麼。
+
+### 3. Cluster Graph
+
+圖形區會把叢集內部的關係視覺化，讓你看出頁面與查詢之間的結構，而不是只靠表格理解。
+
+### 4. Pillar Recommendation
+
+這一區是在回答：「這個叢集應該由哪一頁當 pillar？」
+
+目前會提供：
+
+| 功能 | 說明 |
+|------|------|
+| Recommended Pillar | 系統挑出的首選頁 |
+| Feature Breakdown | 依多個特徵拆解為何推薦 |
+| Suggest New Page | 若現有頁都不夠強，會建議建立新頁 |
+| Accept / Reject | 讓你對建議做 feedback |
+| Other Candidates | 次佳候選頁 |
+
+### 5. Content Opportunities
+
+這一區是單一叢集內最直接的內容待辦。
+
+每筆機會通常會顯示：
+
+- 主題 gap
+- 候選標題
+- Journey Stage
+- Suggested Format
+- Priority 分數
+- Status
+- 若是 refresh / merge 類型，還會帶 target URL
+
+### 機會項目可以做什麼
+
+| 動作 | 實際效果 |
+|------|------|
+| Create new page | 帶著 brief 直接導向 `generation` |
+| Accept / Watchlist | 接受這筆機會 |
+| Dismiss | 排除這筆機會 |
+
+也就是說，`Content Clusters` 不是只給靜態建議；它已經能把內容 brief 帶進文章生成流程。
+
+### 6. Members 區塊
+
+詳情頁最後還會分開顯示：
+
+| 區塊 | 說明 |
+|------|------|
+| Pages in Cluster | 叢集內的頁面成員 |
+| Top Queries | 叢集中最重要的查詢成員 |
+
+這對判斷「這個叢集到底是由哪些頁面與查詢支撐」很重要。
+
+## 三條最常見工作流
+
+### 工作流 A：第一次建立叢集策略地圖
+
+1. 進入 `content-clusters`
+2. 若還沒資料，先按 `開始分析主題叢集`
+3. 看 Coverage Summary 與前三個 Priority Actions
+4. 點進最值得處理的叢集
+
+### 工作流 B：確認 pillar 與 backlog
+
+1. 在詳情頁看 `Pillar Recommendation`
+2. 決定是接受現有頁還是建立新頁
+3. 再把 `Content Opportunities` 送進內容生成
+
+### 工作流 C：定期追分析差異
+
+1. 定期打開 `Cluster Timeline`
+2. 看最近兩輪是否出現新增 / 移除叢集
+3. 若策略地圖明顯改變，再重新安排內容優先順序
+
+## 跟其他模組怎麼分工
+
+| 模組 | 更偏向什麼視角 |
+|------|------|
+| [內容地圖](/docs/content-map) | 頁面、連結、結構與健康度 |
+| [Opportunities](/docs/opportunities) | 新題材與競品內容差距 |
+| `Content Clusters` | 主題層級的結構、pillar 與 backlog |
+| [AI 內容生成](/docs/ai-content) | 把 backlog 變成實際內容 |
+
+## 常見問題
+
+### 為什麼清單頁不是一進來就看到表格？
+
+因為這一頁先用 Hub 呈現策略總覽，幫你先看大局；往下才是管理與操作區。
+
+### `Candidate` 為什麼看起來像 `active`？
+
+這是目前 UI 與底層狀態之間的對應：清單過濾器顯示 `Candidate`，但 V2 的資料狀態實際對應到 `active`。
+
+### 我可以直接從叢集頁去寫文章嗎？
+
+可以。若某筆 opportunity 走 `Create new page`，系統會把 brief 帶去 `generation`。
+
+### 看到 legacy fallback 代表什麼？
+
+代表目前有舊資料可讀，但還沒有 V2 可互動叢集資料，所以頁面暫時退回舊版表格顯示。
+
+## 下一步
+
+<Cards>
+  <Card title="Opportunities" href="/docs/opportunities" />
+  <Card title="AI 內容生成" href="/docs/ai-content" />
+  <Card title="內容地圖" href="/docs/content-map" />
+</Cards>

@@ -1,209 +1,248 @@
 ---
 title: 管理訂閱
-description: 查看訂閱狀態、管理方案升降級、了解計費週期與帳單下載流程
+description: 對齊目前 `/settings/{portalId}/billing` 的實際畫面與 Stripe portal flow，說明 sync banner、current plan、usage、billing alerts、發票與付款方式
 ---
 
-<Callout type="info">
-  本頁說明「目前版本」可操作的範圍。部分功能（取消訂閱、付款方式更新、發票下載）尚未完整開放自助操作；遇到缺少入口時請來信 [support@ethorx.com](mailto:support@ethorx.com) 協助。
-</Callout>
+## 目前真正的訂閱管理頁在哪裡？
 
-## 在哪裡查看訂閱與計費？
+目前組織層 billing 路由是：
 
-進入「設定」>「方案與計費」頁面，可以看到：
+```txt
+/settings/{portalId}/billing
+```
 
-| 資訊項目 | 說明 |
-|---------|------|
-| **目前方案名稱** | 你訂閱的方案（Free / Starter / Pro / Enterprise） |
-| **計費週期** | 月付或年付 |
-| **下次扣款日** | 下一個計費週期的開始日期 |
-| **配額使用狀況** | 各項功能的用量 vs 總額度 |
-| **帳單記錄** | 歷史付款記錄（依環境開放程度而定） |
+並且有兩個 secondary tabs：
 
-### 配額使用儀表板
+```txt
+/settings/{portalId}/billing/invoices
+/settings/{portalId}/billing/payment
+```
 
-「方案與計費」頁面的配額區塊顯示：
+如果你是從 organizations、brand switcher 或其他組織入口點進來，最後通常都會落到這裡。
 
-- **SEO 審查次數**：本週期已使用 / 總額度
-- **AI 生成點數**：已消耗 / 總額度
-- **品牌數量**：已建立 / 上限
-- **團隊成員**：目前人數 / 上限
-- **下次重置日期**：月度配額何時重置
+## 這頁有路由保護與預設 tab
 
-<Callout type="info">
-  SEO 審查次數和 AI 生成點數是月度配額，每個計費週期會重置。品牌數量和成員上限是方案限制，不會每月重置。
-</Callout>
+目前 billing 頁不是任意字串都能當 tab。  
+如果 URL 上的 tab 不合法，頁面會自動正規化回有效 tab，預設是：
 
----
+- `invoices`
 
-## 升級方案
+所以你不需要擔心進到不存在的子頁；系統會自動導回正確路由。
 
-### 什麼時候該考慮升級？
+## 這頁有哪些主要狀態？
 
-以下情況建議升級：
+### 狀態 A：載入中
 
-| 症狀 | 對應需求 |
-|------|---------|
-| AI 點數不夠，每月底卡住 | 升級到更高點數配額的方案 |
-| 審查次數不足以覆蓋所有頁面 | 升級 SEO 審查配額 |
-| 需要管理更多網站（品牌） | 升級以解鎖更多品牌數量上限 |
-| 要邀請更多成員 | 升級以增加成員上限 |
-| 需要直接發布到 WordPress/Shopify | 升級至 Pro 以上（CMS 整合功能） |
-| 需要 GA4 整合 | 升級至 Starter 以上 |
+頁面會顯示 loading state，而不是先渲染半套卡片。
 
-### 升級步驟
+### 狀態 B：目前沒有 tenant
 
-1. 進入「設定」>「方案與計費」
-2. 點擊「升級方案」或「查看方案」
-3. 選擇目標方案
-4. 選擇計費週期（月付 / 年付）
-5. 依環境導向至 **Stripe** 或 **TapPay** 完成結帳
+如果此時無法解析到 tenant，會顯示 `Missing Tenant State`，說明目前沒有可管理的組織訂閱上下文。
 
-**升級後的生效機制：**
+### 狀態 C：正常 billing 畫面
 
-- 功能與配額在付款完成後立即更新
-- 若升級時仍在當期計費週期內，差額計算以結帳頁顯示為準
-- 升級後的發票/收據可在帳單記錄查看
+正常情況下，頁面會依序顯示：
 
----
+1. 頁面標題與 tenant 名稱
+2. checkout sync banner
+3. current plan banner
+4. billing alerts
+5. monthly usage widget
+6. plan comparison table
+7. `Invoices` / `Payment` tabs
 
-## 降級方案
+## 頁首會先顯示什麼？
 
-### 降級前必讀
+如果系統知道 tenant name，頁首描述會帶出 tenant 名稱；否則顯示一般版說明文字。  
+因此這頁是以「你正在管理哪個 tenant」為中心，不是抽象帳務說明頁。
 
-| 資源類型 | 降級後行為 |
-|---------|-----------|
-| **超出新方案的品牌數量** | 現有資料保留，但無法新增品牌 |
-| **超出新方案的成員上限** | 現有成員暫時保留，新邀請被封鎖 |
-| **進階功能（如 CMS 發布）** | 當期計費週期結束後停用 |
-| **已生成的文章與內容** | 不會刪除，仍可查看與匯出 |
-| **歷史審查記錄** | 完整保留 |
-| **AI 點數餘額** | 若降級後配額較低，多餘點數不退還 |
+## Checkout sync banner 是什麼？
 
-### 如何降級
+如果你剛從 checkout 回來，頁面上方可能先出現 sync banner。
 
-目前降級需來信 [support@ethorx.com](mailto:support@ethorx.com) 協助處理，不支援在 App 內自助操作。
+### 目前有兩種主要狀態
 
----
+- `verifying`
+- `pending`
 
-## 計費週期與付款方式
+### `verifying`
 
-### 支援的付款提供者
+代表系統正在重新同步 checkout 結果與 subscription 狀態。
 
-| 付款提供者 | 適用環境 | 支援付款方式 |
-|-----------|---------|-------------|
-| **Stripe** | 全球（依部署環境） | 信用卡（Visa / Mastercard / Amex 等） |
-| **TapPay** | 台灣（依部署環境） | 台灣信用卡 |
+### `pending`
 
-你的帳戶使用哪個付款提供者，取決於你所在的部署環境，以「方案與計費」頁面顯示的結帳入口為準。
+代表目前還沒有完全同步好，畫面會提供 `Retry`，讓你手動再次驗證。
 
-### 更新付款方式
+這個區塊的重點是：
 
-- 若 App 內有「管理付款方式」入口，可直接操作
-- 若無入口，請來信 [support@ethorx.com](mailto:support@ethorx.com) 協助更換信用卡
+- 付款剛完成時，不要只看按鈕有沒有變
+- 要先看 sync banner 是否已完成
 
-<Callout type="warning">
-  付款失敗（信用卡過期、餘額不足、卡片被凍結）可能導致訂閱中斷。請確保付款方式保持有效，並注意信用卡到期日。
-</Callout>
+## Current Plan Banner 目前會顯示什麼？
 
----
+如果目前有 subscription，banner 會顯示：
 
-## 帳單與發票
+- plan name
+- status badge
+- 每月價格
+- next renewal
+- trial 結束日（若適用）
+- scheduled cancel 提示（若適用）
+- 右側動作按鈕
 
-### 查看帳單記錄
+如果目前沒有 subscription，也不會空白，而是顯示 no-subscription 提示。
 
-1. 進入「設定」>「方案與計費」
-2. 找到「帳單記錄」或「發票」區塊
-3. 可查看每次扣款的金額、日期與狀態
+## billing alerts 不是裝飾訊息
 
-### 下載發票
+Current Plan Banner 下方還可能出現額外 alerts。  
+目前會依 subscription 狀態與 billing access state 顯示不同 notice，例如：
 
-- 發票下載功能目前尚未開放自助操作
-- 如需發票或收據，請來信 [support@ethorx.com](mailto:support@ethorx.com) 協助提供
+- scheduled cancel
+- grace
+- read only
+- retained
+- past due
 
-### 發票資訊設定
+這些 alert 不是單純提醒，而是會直接影響你接下來應該做的動作。
 
-若需在發票上顯示公司名稱、統一編號（台灣）或公司地址：
-- 在首次付款的結帳流程中填寫計費資訊
-- 若需修改已開立發票上的資訊，請來信 [support@ethorx.com](mailto:support@ethorx.com)
+## Monthly Usage Widget 為什麼重要？
 
----
+它會顯示 tenant 當前使用量。  
+實務上，這一塊應該和 plan table 一起看，因為它能回答：
 
-## 取消訂閱
+- 現在快撞到哪個限制
+- 是不是值得升級
+- 不是感覺不夠，而是真的快到上限
 
-### 取消前的注意事項
+## `Current Plan` 的按鈕為什麼有時候不是 `Cancel`？
 
-| 取消後的影響 | 說明 |
-|------------|------|
-| **服務持續至期末** | 取消後，當期服務仍繼續至計費週期結束 |
-| **到期後降回 Free** | 到期後自動降至 Free 方案功能範圍 |
-| **資料不立即刪除** | 帳號內容在取消後仍可存取（以平台政策為準） |
-| **AI 點數清零** | 未使用的 AI 點數不退還 |
-| **重訂不受影響** | 取消後可隨時重新訂閱 |
+目前右側按鈕不是固定顯示 `Cancel`。  
+它會依：
 
-### 如何取消
+- subscription provider
+- subscription status
+- billing access state
 
-目前取消訂閱需來信 [support@ethorx.com](mailto:support@ethorx.com) 協助：
-1. 發送電子郵件至 [support@ethorx.com](mailto:support@ethorx.com)
-2. 說明你的帳號 Email 和取消需求
-3. 取消確認後，服務持續到當期計費週期結束
+動態決定文案。
 
----
+### 目前可能出現的按鈕
 
-## 自備 API Key（Bring Your Own Key）
+- `Cancel`
+- `Manage Billing`
+- `Update Payment Method`
+- 非 Stripe 時偏向 `Contact Support`
 
-若你的方案支援「自備 API Key（BYOK）」，可以使用自己的 AI Provider API Key 生成內容，不消耗 Otlex 的 AI 點數配額。
+## Stripe 與非 Stripe 的差別
 
-### 設定方式
+### Stripe
 
-1. 進入「設定」>「AI 設定」
-2. 找到「AI 提供者」或「自備 API Key」區塊
-3. 輸入你的 API Key（OpenAI 等主流提供者）
-4. 儲存設定後，後續生成會使用你的 Key
+如果目前 provider 是 Stripe，按鈕通常會建立 Stripe customer portal session，再把你導到外部 portal 處理：
 
-### BYOK 適合的場景
+- 取消
+- 管理帳務
+- 更新付款方式
 
-| 場景 | 建議做法 |
-|------|---------|
-| 每月大量生成（100+ 篇文章） | BYOK 通常比方案配額更划算 |
-| 需要使用特定 AI 模型 | 用 BYOK 指定偏好的模型版本 |
-| 一般使用量 | Otlex 內建點數通常已足夠 |
+### 非 Stripe
 
-<Callout type="info">
-  使用 BYOK 時，AI 生成費用由你的 API Key 帳戶支付，與 Otlex 訂閱費用分開計算。請確保 API Key 有足夠餘額，否則生成任務會失敗。
-</Callout>
+如果不是 Stripe，目前流程偏向 support-assisted，不會保證有相同程度的 self-serve 能力。
 
----
+這一點非常重要，因為「能不能自己取消」不是單看文件，而是看你當前 provider 與按鈕狀態。
+
+## 什麼情況下會更偏向 `Manage Billing`？
+
+目前常見情況包括：
+
+- 已排定取消
+- subscription 已是 `canceled` 或 `expired`
+- access state 為 `read_only` 或 `retained`
+
+## 什麼情況下會更偏向 `Update Payment Method`？
+
+常見情況包括：
+
+- access state 為 `grace`
+- 或 `past_due` 但還沒進入更明確的 access state
+
+這代表 billing 頁不是只做單一路徑取消，而是會根據現況把你導去最合理的 portal flow。
+
+## 升級方案現在怎麼做？
+
+1. 先看 `Monthly Usage Widget`
+2. 再看 `Plan Comparison Table`
+3. 選擇目標 plan
+4. 進入 checkout
+5. 回 billing 頁等待 sync banner 完成
+
+所以升級的正確判讀順序不是只看按鈕，而是：
+
+- usage
+- plan table
+- checkout
+- sync
+
+## `Invoices` tab 目前會看到什麼？
+
+這個 tab 目前重點是 invoice 歷史。  
+它通常會列出每筆 invoice 的基本資訊，例如：
+
+- invoice number
+- status
+- period
+- amount
+- paid at
+
+它的角色比較像對帳與狀態檢查，不是完整財務後台。
+
+## `Payment` tab 目前會看到什麼？
+
+`Payment` 目前偏向 payment providers summary。  
+它主要告訴你：
+
+- 有哪些 payment provider 處於啟用狀態
+- 哪個是 primary
+
+因此它不是複雜的卡片管理介面，而是帳務通道摘要。
+
+## 什麼時候你應該優先回這頁？
+
+### 情況 1：功能突然受限
+
+先看 billing alerts 是否出現 `grace`、`read_only`、`retained` 或 `past_due`。
+
+### 情況 2：剛升級但功能還沒開
+
+先看 checkout sync banner 是否還在 `verifying` / `pending`。
+
+### 情況 3：團隊說額度不夠
+
+先看 usage widget，再看 plan table，不要直接假設一定要升級。
+
+### 情況 4：你準備取消方案
+
+先看按鈕目前到底是 `Cancel`、`Manage Billing` 還是 `Update Payment Method`，因為這會決定你被導去哪種後續流程。
 
 ## 常見問題
 
-### 付款失敗會怎樣？
+### 為什麼我看到的是 `Manage Billing`，不是 `Cancel`？
 
-系統通常會在幾天內自動重試付款。若多次失敗，訂閱可能暫停，你會收到通知信提醒更新付款方式。在問題解決前，高於 Free 方案的功能可能暫時無法使用。
+通常代表你目前的 subscription 狀態或 billing access state，不適合走單純取消流程。
 
-### 年付 vs 月付哪個更划算？
+### 為什麼付款成功了，方案還沒立刻更新？
 
-年付通常有折扣（以購買頁顯示的折扣率為準），適合已確定長期使用的團隊。月付靈活性高，適合還在評估期的使用者。
+先看 checkout sync banner。很多時候不是失敗，而是還在同步驗證。
 
-### 可以暫停訂閱嗎？
+### 為什麼我看不到完整自助帳務能力？
 
-目前不支援暫停訂閱。若需暫時停用，可以選擇取消後在需要時重新訂閱。
+常見原因是：
 
-### 退款政策是什麼？
-
-退款政策以購買時的條款和結帳頁顯示為準。如有疑問請來信 [support@ethorx.com](mailto:support@ethorx.com) 說明情況。
-
-### 配額什麼時候重置？
-
-月度配額（AI 點數、SEO 審查次數）在每個計費週期開始時重置，以你的訂閱開始日為基準（不一定是每月1日）。例如：若你在每月 15 日訂閱，重置日就是每月 15 日。
-
-### 升級後舊的點數怎麼算？
-
-升級後通常會立即獲得新方案的完整配額，舊方案的剩餘點數情況以結帳頁顯示為準。
+- provider 不是 Stripe
+- 當前環境限制了某些 self-serve 能力
+- 你的狀態應該走 support-assisted 流程
 
 ## 下一步
 
 <Cards>
   <Card title="方案比較" href="/docs/account-billing/plans" />
+  <Card title="帳號與計費總覽" href="/docs/account-billing" />
   <Card title="邀請團隊成員" href="/docs/account-billing/invite-members" />
-  <Card title="帳號與計費" href="/docs/account-billing" />
 </Cards>

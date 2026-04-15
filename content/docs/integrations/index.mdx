@@ -1,251 +1,291 @@
 ---
 title: 整合設定
-description: 連接 Google Search Console、Google Analytics 等服務，釋放 Otlex 完整分析與自動化功能
+description: 對齊 `settings/integrations/:tab` 實際四個分頁與 side panel 結構，整理 Analytics、Publishing、Tracking、Guides 的用途
 ---
 
-## 為什麼需要整合？
+## 先講清楚：這頁是 `Settings > Integrations`
 
-Otlex 透過整合外部服務來獲取真實數據、直接發布內容、以及自動化社群媒體排程。
+這份文件對應的是設定中的整合頁，不是所有外部連線功能的總稱。
 
-| 整合帶來的效益 | 說明 |
-|---------|------|
-| **真實搜尋數據** | 取得實際的排名、點擊、曝光，而非估算值 |
-| **全面性分析** | 結合多種數據源，提供 360 度視角 |
-| **直接發布** | 文章寫完後直接推送到你的 CMS，無需手動複製 |
-| **效率提升** | 減少在不同工具間切換的操作成本 |
+目前實際路由與分頁結構如下：
 
----
+| 路由 | 分頁 | 用途 |
+|------|------|------|
+| `/settings/integrations/analytics` | `analytics` | 管理 GA4 與 GSC |
+| `/settings/integrations/publishing` | `publishing` | 管理 WordPress / Notion / Google Docs / Webflow 發布整合 |
+| `/settings/integrations/tracking` | `tracking` | 管理 Tracking API Key 與 Custom Domain |
+| `/settings/integrations/guides` | `guides` | 看設定指引與注意事項 |
 
-## 整合服務總覽
+## 這頁不包含什麼？
 
-### 數據整合（分析用）
+很重要：**社群平台帳號不在這裡管理。**
 
-| 服務 | 功能說明 | 重要性 |
-|-----|---------|--------|
-| **Google Search Console** | 搜尋查詢/頁面的點擊、曝光、CTR、平均排名 | ⭐⭐⭐ 強烈建議 |
-| **Google Analytics 4** | 流量分析、使用者行為、工作階段、轉換追蹤 | ⭐⭐ 建議 |
+Facebook / LinkedIn / Instagram / X 的帳號管理，實際上在：
 
-### 內容發布整合（CMS 直接發布）
+- `Social Operations > Platforms`
 
-| 平台 | 狀態 | 說明 |
-|-----|------|------|
-| **WordPress** | ✅ 支援 | 可建立草稿或直接發布，包含基本欄位（標題、內容、狀態） |
-| **Webflow** | ✅ 支援 | 發布到 CMS Collection，需設定 token + collectionId + 欄位對應 |
-| **Shopify** | 🚧 準備中 | 後端已就緒，UI 設定入口即將開放 |
-| **HTTP API 端點** | ✅ 支援 | 提供公開 API 讓外部工具（Zapier / n8n / Make）呼叫發布 |
-| **Notion** | 🚧 臨時匯出 | 預設提供 Markdown/HTML 複製；API 模式可建立 Notion Page（純文字段落） |
-| **Google Docs** | 🚧 臨時匯出 | 預設提供 Markdown/HTML 複製；API 模式可建立 Google 文件（純文字寫入） |
+所以如果你是要接社群帳號，不要在 Integrations 頁一直找。
 
-<Callout type="info">
-  WordPress 和 Webflow 的直接發布功能（非複製貼上）需要 Pro 以上方案，且需先在「設定 > 整合」完成設定。Shopify UI 設定入口即將開放。
+## Header：除了 tab 還有 Refresh
+
+整合頁上方目前會固定顯示：
+
+- 頁面標題與說明
+- 四個分頁切換
+- `Refresh` 按鈕
+
+`Refresh` 的作用是重新抓：
+
+- analytics integration 狀態
+- publishing credentials 狀態
+- tracking 狀態
+
+這在你剛做完授權、同步、或儲存設定時很常用。
+
+## 分頁一：Analytics
+
+Analytics 分頁目前實際上只有兩張主卡，但每張卡都會打開完整 side panel。
+
+### 兩張主卡
+
+| 卡片 | 用途 |
+|------|------|
+| **Google Analytics 4** | 選 property、同步 GA4 數據 |
+| **Google Search Console** | 選 site、同步 GSC 數據 |
+
+### 卡片上會預覽什麼？
+
+每張卡至少會顯示：
+
+- 目前連接狀態
+- 當前選到的 property / site
+- last sync 時間
+
+### 點卡片後會發生什麼？
+
+會打開對應的 `SidePanel`。
+
+#### GA4 SidePanel
+
+目前包含：
+
+- `Authorize`
+- 載入 properties
+- 選擇 property
+- `Sync`
+- `Disconnect`
+- sync status 與 scopes 顯示
+
+#### GSC SidePanel
+
+目前包含：
+
+- `Authorize`
+- 載入 sites
+- 選擇 site URL
+- `Sync`
+- `Disconnect`
+- sync status 與 scopes 顯示
+
+### 這一頁還會出現什麼警示？
+
+如果環境裡沒有 Google Client ID，頁面會先顯示一條醒目的 warning，提醒你目前無法正常完成 Google OAuth。
+
+<Callout type="warning">
+  很多人會以為「看得到整合頁」就代表可完成授權，但如果 Google Client ID 沒準備好，Analytics 分頁其實會先卡在 OAuth 層。
 </Callout>
 
-### 社群平台整合（社群排程發布用）
+## 分頁二：Publishing
 
-| 平台 | 連接方式 | 支援功能 |
-|------|---------|---------|
-| **Facebook** | OAuth 授權 | 發布到粉絲專頁 |
-| **Instagram** | 透過 Facebook 授權 | 發布貼文（需商業帳號） |
-| **LinkedIn** | OAuth 授權 | 發布到個人頁或公司頁 |
-| **Twitter/X** | OAuth 授權 | 發布推文 |
+`Publishing` 分頁是管理內容發布目的地，不是管理分析資料源。
 
-社群平台的連接與管理在「社群運營 > 平台帳號」中進行，不在「設定 > 整合」頁面。
+### 目前主卡有哪些？
 
----
+實際 card grid 目前包含：
 
-## 整合優先順序建議
+- `WordPress`
+- `Notion`
+- `Google Docs`
+- `Webflow`
 
-### 第一步：連接 Google Search Console
+卡片上會顯示 credential count 與目前是否已配置。
 
-GSC 是 **最重要** 的整合，強烈建議在使用 Otlex 前優先完成。連接後可以：
+### 點每張卡後，會打開不同的 SidePanel
 
-- 取得各頁面的真實搜尋排名
-- 看到帶來流量的關鍵字清單
-- 識別排名 11-20 名（最有機會衝首頁）的關鍵字
-- 在內容地圖中顯示每頁的點擊與曝光數據
-- 讓 SEO 審查的「SEO 機會」分析有實際數據支撐
+#### WordPress
 
-沒有 GSC 整合，排名追蹤、著陸關鍵字分析、內容地圖的流量維度都無法運作。
+目前需要設定：
 
-**設定入口**：「設定」>「整合」>「Google Search Console」
+- label
+- site URL
+- username
+- application password
 
-詳細步驟請參考 [連接 Google Search Console](/docs/integrations/google-search-console)。
+並支援：
 
-### 第二步：連接 Google Analytics 4
+- `Test Connection`
+- `Save`
 
-GA4 整合後可以補充以下數據：
+#### Notion
 
-- 實際的網站流量（工作階段數、使用者數）
-- 使用者在頁面上的停留時間與互動行為
-- 轉換追蹤（購買、表單填寫等）
-- 流量來源分析（有機搜尋 vs 社群 vs 直接流量）
+目前需要設定：
 
-**設定入口**：「設定」>「整合」>「Google Analytics 4」
+- label
+- token
+- parent page ID
+- database ID
 
-詳細步驟請參考 [連接 Google Analytics 4](/docs/integrations/google-analytics)。
+也支援：
 
-### 第三步：設定內容發布整合（如需使用 AI 文章生成發布功能）
+- `Test Connection`
+- `Save`
 
-如果你計畫使用 AI 文章生成並直接發布到 CMS，需要先完成對應的整合設定：
+#### Google Docs
 
-| 你使用的 CMS | 需要設定的整合 |
-|------------|-------------|
-| WordPress | WordPress 網站 URL + Application Password |
-| Webflow | Webflow API Token + Collection ID |
-| Shopify | Shopify 商店網址 + Admin API Token（UI 即將開放） |
-| HTTP API 端點 | 你的外部工具呼叫 Otlex API |
+Google Docs 不是直接手動填 token，而是會走 Google OAuth 與資料夾選擇流程。
 
-**設定入口**：「設定」>「整合」>「CMS 整合」
+實際用途比較像：
 
-詳細步驟請參考 [CMS 整合設定](/docs/integrations/cms-integrations)。
+- 授權 Google Docs
+- 指定文件或資料夾目的地
 
----
+#### Webflow
 
-## 查看與管理整合狀態
+Webflow 是目前 publishing 裡最完整、也最偏工程設定的一張卡。
 
-### 整合狀態說明
+實際上會逐步設定：
 
-進入「設定」>「整合」，可以看到每個整合的目前狀態：
+- token
+- site
+- collection
+- collection fields
+- field mapping
 
-| 狀態指示 | 說明 | 建議行動 |
-|---------|------|---------|
-| ✅ **已連接** | 整合正常運作，授權有效 | 無需處理 |
-| ⚠️ **需要重新授權** | OAuth Token 已過期 | 點擊「重新連接」，重新完成授權 |
-| 🔴 **連接失敗** | 授權被撤銷或服務端錯誤 | 重新連接，或檢查是否在 Google 端撤銷了授權 |
-| ⏳ **同步中** | 資料同步任務正在背景執行 | 等待完成（通常幾分鐘到幾十分鐘） |
+並支援：
 
-### 授權過期的常見原因
+- `Load Sites`
+- `Load Collections`
+- `Load Fields`
+- `Test Connection`
+- `Save`
 
-- Google OAuth Token 有效期到期（通常幾個月）
-- 你在 Google 帳戶安全設定中撤銷了 Otlex 的存取權
-- 你變更了 Google 帳號密碼
-- GSC 資源的存取權限被移除
+這表示 Webflow 不是單純填一個 token 就好，還要把內容欄位如何對應講清楚。
 
----
+### 分頁底部還有什麼？
 
-## 資料同步說明
+Publishing 分頁下方還有一張 **Recent Credentials** 卡片。
 
-### 觸發方式
+這裡會列出最近建立或使用過的 publishing credentials，通常會帶有：
 
-| 整合服務 | 如何同步 | 備註 |
-|---------|---------|------|
-| **Google Search Console** | 在「設定 > 整合」或功能頁面點擊「同步 GSC」，會排程背景任務 | GSC 本身有 2-3 天資料延遲（Google 的限制） |
-| **Google Analytics 4** | 在「設定 > 整合」點擊同步，會排程背景任務 | GA4 資料有 24-48 小時處理延遲 |
-| **CMS 發布** | 你在文章頁按下「發佈」時才觸發 | 無延遲 |
+- created time
+- last sync time
+- last error
 
-<Callout type="info">
-  GSC 的 2-3 天資料延遲是 Google 的限制，並非 Otlex 的問題。這表示今天同步到的資料，可能只反映到 2-3 天前的搜尋表現。
-</Callout>
+這對排查「為什麼這次發不出去」很有幫助。
 
-### 設定定期自動同步
+## 分頁三：Tracking
 
-為了讓排名追蹤和儀表板的數據保持新鮮，建議設定定期的分析同步排程：
+這一頁最容易跟 `AI Bot Tracking` 或 `Analytics` 混淆，但它其實只管兩件事：
 
-1. 進入「排程管理（Scheduler）」
-2. 新增「分析同步」任務
-3. 選擇每天自動同步（建議設定在非流量高峰時段，如凌晨 2-4 點）
+| 卡片 | 用途 |
+|------|------|
+| **Tracking API Key** | 提供追蹤整合所需的 API key |
+| **Custom Domain** | 管理品牌追蹤 / 發布時使用的自訂網域 |
 
-詳細說明請參考 [排程管理](/docs/seo-audit/scheduled-audits)。
+## Tracking API Key Card
 
----
+這張卡會預覽：
 
-## 權限與資料安全
+- 是否已有 key
+- last 4 碼
 
-### 最小必要權限原則
+點進 side panel 後，實際可做的事包含：
 
-Otlex 只申請完成功能所需的最低權限：
+- 看完整 API key（若權限允許）
+- 重新產生 / regenerate
+- 檢查建立時間
 
-| 服務 | 申請的權限 | 不申請的權限 |
-|-----|---------|------------|
-| GSC | 唯讀：搜尋數據、已驗證網站清單 | 不需要修改 GSC 設定的權限 |
-| GA4 | 唯讀：分析報表數據 | 不需要 Google Drive、Gmail 等 |
-| Notion | 你授權的頁面/資料庫的讀寫 | 不存取未授權的 Notion 內容 |
-| Google Docs | 建立和編輯指定文件的寫入 | 不存取未授權的 Drive 內容 |
-| WordPress | 文章發布 API（Application Password） | 不需要後台管理員全部權限 |
+如果權限不足或發生錯誤，panel 內也會直接顯示錯誤訊息。
 
-### Token 安全存儲
+## Custom Domain Card
 
-- 所有 OAuth Token 和 API Key 在存入資料庫前會進行加密
-- 你的整合憑證只用於 Otlex 平台功能
-- 你可以隨時在「整合」頁面中斷連接，並在 Google 帳戶設定中撤銷授權
+這張卡會預覽：
 
----
+- 目前 hostname
+- status
 
-## 各整合詳細設定指南
+點進 side panel 後，會開 `CustomDomainCard` 做更完整設定。
 
-### Google Search Console 連接
+### 這張卡最常見的用途
 
-連接流程：
-1. 進入「設定」>「整合」
-2. 點擊 Google Search Console 的「連接」按鈕
-3. 選擇要授權的 Google 帳號
-4. 授予 Otlex 唯讀存取搜尋數據的權限
-5. 選擇對應的 GSC 資源（Property）
+- 檢查目前 custom domain 是否 active
+- 做品牌自訂短鏈 / tracking domain 的設定
 
-**重要注意事項：**
-- 你需要在 GSC 中具有該資源的「完整」存取權限（Viewer 以上）
-- 每個品牌只能連接一個 GSC 資源
-- GSC 資源需與你在品牌設定中的網站網址一致
+## 分頁四：Guides
 
-詳細步驟請參考 [連接 Google Search Console](/docs/integrations/google-search-console)。
+`Guides` 分頁不是操作頁，而是內建說明頁。
 
-### WordPress 整合
+目前內容會分成兩大區塊：
 
-連接方式：使用 WordPress Application Password（不是你的登入密碼）
+- `Google` 相關注意事項
+- `CMS` 相關注意事項
 
-**設定步驟：**
-1. 在 WordPress 後台，進入「使用者 > 個人資料」
-2. 捲動到「應用程式密碼」區塊
-3. 輸入名稱（例如「Otlex」）並點擊「新增應用程式密碼」
-4. 複製生成的密碼（只顯示一次）
-5. 在 Otlex 的「設定 > 整合 > WordPress」頁面填入網站 URL 和 Application Password
+它適合在以下情況打開：
 
-**前提條件：**
-- WordPress 需為 5.6 以上版本（Application Password 功能）
-- 需要 REST API 可以正常訪問（部分安全外掛可能封鎖）
-- SSL（HTTPS）強烈建議
+- 你剛授權 Google，但不知道為什麼抓不到站點
+- 你要設定 CMS 發布，但不確定前置條件是否就緒
 
----
+## 推薦的整合順序
+
+### 1. 先做 Analytics
+
+先接：
+
+- GSC
+- GA4
+
+原因很簡單：大部分分析模組都仰賴它們。
+
+### 2. 再做 Publishing
+
+當你確定內容工作流已成形，再接：
+
+- WordPress / Webflow / Notion / Google Docs
+
+這樣比較不會先花很多時間在發布設定，但前面分析資料還沒齊。
+
+### 3. 最後做 Tracking
+
+當你已經需要：
+
+- 自訂追蹤網域
+- 對外整合 tracking key
+
+再補 `Tracking` 分頁通常最合理。
 
 ## 常見問題
 
-### 必須連接所有整合嗎？
+### 我接了 GSC，為什麼 Ranking 還是空的？
 
-不必。但強烈建議至少連接 Google Search Console，這是獲得最佳 SEO 分析效果的關鍵。其他整合可以依需求選擇性連接。
+Integrations 只是把授權與 site 設定好；你還需要：
 
-### 連接 GSC 需要什麼條件？
+- 確認 site 已選對
+- 觸發同步
+- 等到資料真正入庫
 
-- 你的網站必須已在 Google Search Console 中完成驗證
-- 你需要在 GSC 中具有該資源的存取權限（Owner 或有資料存取權的使用者）
-- 你使用 Google 帳號登入 Otlex 會更方便（可直接看到你有存取權的 GSC 資源清單）
+### Publishing 裡的卡片，是不是每個都要接？
 
-### 一個品牌可以連接多個 GSC 資源嗎？
+不是。你只需要接你真的要發布到的目的地。
 
-不行。每個品牌只能連接一個 GSC 資源。如果你有多個網站，請建立多個品牌。
+### 社群平台為什麼不在這頁？
 
-### OAuth 授權多久後會過期？
-
-Google OAuth Token 通常在幾個月後過期，或是在你更改 Google 帳戶密碼、撤銷授權時立即失效。Otlex 會在整合頁面顯示需要重新授權的提示。建議每次發現數據停止更新時，先到整合頁面確認授權狀態。
-
-### 整合失效了怎麼辦？
-
-**排查步驟：**
-1. 進入「設定 > 整合」確認連接狀態
-2. 如果顯示「需要重新授權」，點擊「重新連接」
-3. 如果重新連接後仍失敗，嘗試先「中斷連接」再重新連接
-4. 確認你的 Google 帳戶中是否撤銷了 Otlex 的存取權（Google 帳戶 > 安全性 > 第三方應用程式）
-5. 如問題持續，請來信 [support@ethorx.com](mailto:support@ethorx.com) 並附上錯誤截圖
-
-### CMS 整合要怎麼設定？
-
-詳細的 CMS 整合設定說明（WordPress、Webflow、Shopify、HTTP API 等）請參考 [CMS 整合設定](/docs/integrations/cms-integrations)。
-
----
+因為社群帳號管理與貼文排程工作流，是放在 `Social Operations`，不是 `Integrations`。
 
 ## 下一步
 
 <Cards>
-  <Card title="連接 Google Search Console" href="/docs/integrations/google-search-console" />
-  <Card title="連接 Google Analytics" href="/docs/integrations/google-analytics" />
-  <Card title="設定 CMS 整合" href="/docs/integrations/cms-integrations" />
+  <Card title="設定中心" href="/docs/settings" />
+  <Card title="品牌設定" href="/docs/settings/brand" />
+  <Card title="社群運營" href="/docs/social-operations" />
+  <Card title="AI Bot Tracking 設定" href="/docs/settings/ai-bot-tracking" />
 </Cards>

@@ -1,243 +1,254 @@
 ---
 title: 頁面類型判斷
-description: 了解 Otlex 如何自動判斷頁面類型，以及不同類型如何影響審查建議與評分
+description: 對齊目前 audit detail header 與 Page Type Override Dialog，說明 system type、confidence、effective type、override 與 subtype 的實際行為
 ---
 
-## 什麼是頁面類型？
+## 先講清楚：頁面類型不是背景欄位
 
-不同類型的網頁有不同的 SEO 最佳實踐。一篇部落格文章和一個產品頁面，需要的優化策略完全不同。
+在目前版本裡，頁面類型不是藏在設定頁或資料表裡才看得到。  
+它會直接出現在 **SEO Audit detail header**，也就是你打開單筆 audit detail 時最上方那一區。
 
-Otlex 會自動分析頁面內容，判斷頁面屬於哪種類型，並據此：
+這個資訊重要的原因是：
 
-- 調整適用的審查建議
-- 修改評分權重
-- 提供類型專屬的優化提示
+- 它會影響你怎麼理解 recommendation
+- 手動 override 後，effective type 會立即成為新的判讀上下文
 
-## 支援的頁面類型
+所以 page type 不是附帶資訊，而是報告的解讀基礎。
 
-Otlex 能夠識別以下七種頁面類型：
+## 目前你會在哪裡看到它？
 
-### Article（文章頁）
+最常見的使用位置是：
 
-部落格文章、新聞報導、教學指南等內容導向頁面。
+```txt
+/{portalId}/{brandSlug}/seo-audit/{jobId}
+```
 
-**典型特徵：**
-- URL 包含 `/blog/`、`/news/`、`/article/` 等
-- 有明確的發布日期
-- 包含長篇文字內容
-- 可能有作者資訊
+在 audit detail header，系統會顯示：
 
-**專屬建議：**
-- ✅ 新增 Article Schema（含作者、發布日期）
-- ✅ 檢查作者資訊是否完整
-- ✅ 確認發布與更新日期
-- ✅ 內容深度要求較高（建議 1500+ 字）
+- `system page type`
+- `system page subtype`
+- `effective page type`
+- `effective page subtype`
+- 是否存在 manual override
 
-### Product（產品頁）
+## 目前支援哪些主類型？
 
-電商產品頁面、服務介紹頁面。
+根據目前的 `PageTypeValue` 定義，系統支援 9 種主類型：
 
-**典型特徵：**
-- URL 包含 `/products/`、`/shop/`、`/item/` 等
-- 包含價格資訊
-- 有購買或詢價按鈕
-- 可能有規格表、評價
+- `article`
+- `product`
+- `listing`
+- `faq`
+- `home`
+- `recipe`
+- `event`
+- `video`
+- `other`
 
-**專屬建議：**
-- ✅ 新增 Product Schema（含價格、庫存狀態）
-- ✅ 新增 Review/AggregateRating Schema
-- ✅ 檢查產品圖片 Alt 文字
-- ❌ 不會過度強調內容長度（產品頁內容本來就較短）
+### 一個重要差異
 
-### Listing（列表頁）
+和舊版文件相比，現在最需要注意的是：
 
-分類頁、搜尋結果頁、產品目錄頁。
+- **沒有 `tool` 這個主類型**
+- 新增了 `recipe`
+- 新增了 `event`
+- 新增了 `video`
 
-**典型特徵：**
-- URL 包含 `/category/`、`/search/`、`/tag/` 等
-- 頁面主要由項目列表組成
-- 可能有分頁
-- 單一項目內容較少
+如果你看到其他舊文件還提到 `tool`，請以目前 detail header 與 override dialog 為準。
 
-**專屬建議：**
-- ✅ 新增 ItemList Schema
-- ✅ 檢查分頁設定（canonical 策略、確保各分頁可爬取；Google 已不再使用 rel="next/prev" 訊號）
-- ✅ 確認列表項目有適當連結
-- ❌ 不會強調內容深度（列表頁本來內容較少）
+## `system`、`override`、`effective` 三者差在哪？
 
-### FAQ（問答頁）
+### `system page type`
 
-常見問題頁面、Q&A 專區。
+這是系統從 audit snapshot 的 `metrics.pageType` 推論出來的結果。
 
-**典型特徵：**
-- URL 包含 `/faq/`、`/questions/`、`/help/` 等
-- 內容以問答形式呈現
-- 有明確的問題與回答區隔
+### `system page subtype`
 
-**專屬建議：**
-- ✅ **強烈建議** 新增 FAQPage Schema
-- ✅ 檢查問答格式是否清晰
-- ✅ 確認 HTML 結構（建議使用定義列表或適當標籤）
-- ✅ AEO 權重較高
+這是系統從 `metrics.pageSubtype` 推論出的更細分類。
 
-### Home（首頁）
+### `override page type`
 
-網站首頁。
+這是你手動指定的類型，會保存成 brand + URL 的 manual override。
 
-**典型特徵：**
-- URL 為根路徑 `/` 或 `/home`
-- 包含網站整體介紹
-- 有導航到其他主要區塊的連結
+### `effective page type`
 
-**專屬建議：**
-- ✅ 新增 WebSite Schema（含 SearchAction 如適用）
-- ✅ 新增 Organization Schema
-- ✅ 檢查主要導航連結
-- ✅ 確認網站整體描述清晰
+這是最終真正生效、也應該拿來解讀報告的類型：
 
-### Tool（工具頁）
+- 如果有 override，就以 override 為準
+- 沒有 override，才回退到 system type
 
-線上工具、計算機、產生器等互動式頁面。
+所以你真正要看的不是 system，而是 **effective**。
 
-**典型特徵：**
-- URL 包含 `/tool/`、`/calculator/`、`/generator/` 等
-- 有互動式元素（表單、按鈕）
-- 功能導向而非內容導向
+## 系統推論還有 confidence
 
-**專屬建議：**
-- ✅ 新增 SoftwareApplication Schema（如適用）
-- ✅ 技術 SEO 權重較高
-- ❌ 內容深度權重降低（工具頁不需要長文）
-- ✅ 確認工具功能可被搜尋引擎理解（有適當的描述文字）
+除了 system type / subtype 外，系統目前還會保存：
 
-### Other（其他）
+- `systemPageTypeConfidence`
 
-無法明確歸類的頁面。
+也就是對這次系統判定的信心度。  
+文件中不需要把它當成唯一依據，但在以下情況很有參考價值：
 
-**處理方式：**
-- 使用標準權重評分
-- 提供通用建議
-- 建議手動設定正確類型以獲得更精準的建議
+- 你覺得分類怪怪的
+- 頁面介於兩種類型之間
+- recommendation 方向和頁面用途明顯不貼
 
-## 類型判斷機制
+當 confidence 不高時，通常更值得人工複核。
 
-Otlex 使用多重因素來判斷頁面類型：
+## subtype 目前怎麼運作？
 
-### 1. URL 結構分析
+主類型下面還有 subtype 機制，用來把用途講得更精確。
 
-| URL 特徵 | 傾向類型 |
-|---------|---------|
-| `/blog/`、`/news/`、`/article/` | Article |
-| `/products/`、`/shop/`、`/item/` | Product |
-| `/category/`、`/tag/`、`/search/` | Listing |
-| `/faq/`、`/help/`、`/questions/` | FAQ |
-| `/` 或 `/home` | Home |
-| `/tool/`、`/calculator/` | Tool |
+### `article` 常見 subtype
 
-### 2. 現有 Schema 類型
+- `blog_article`
+- `news_article`
+- `guide_article`
+- `case_study`
+- `press_release`
+- `announcement`
 
-如果頁面已有結構化資料，會優先採用：
+### `listing` 常見 subtype
 
-| Schema 類型 | 對應頁面類型 |
-|------------|-------------|
-| Article、NewsArticle、BlogPosting | Article |
-| Product | Product |
-| FAQPage | FAQ |
-| WebSite | Home |
+- `category_listing`
+- `tag_listing`
+- `collection_listing`
+- `blog_index`
+- `news_index`
+- `search_results`
 
-### 3. 內容特徵分析
+### 其他常見 subtype
 
-- 發布日期、作者資訊 → Article
-- 價格、庫存資訊 → Product
-- 問答格式 → FAQ
-- 大量列表項目 → Listing
+| 主類型 | 常見 subtype |
+| --- | --- |
+| `product` | `product_detail` |
+| `faq` | `faq_page` |
+| `home` | `home_root` |
+| `recipe` | `recipe_page` |
+| `event` | `event_page` |
+| `video` | `video_page` |
+| `other` | `author_page`、`about_page`、`contact_page`、`pricing_page`、`login_page`、`signup_page`、`account_page`、`cart_page`、`checkout_page`、`support_page`、`docs_page`、`policy_page`、`other_generic` |
 
-### 4. HTML 結構
+這一層很重要，因為很多頁面雖然都能被歸為 `other`，但實際用途差很多。
 
-- 定義列表（dl/dt/dd）配合問答 → FAQ
-- 產品卡片重複結構 → Listing
-- 長篇段落文字 → Article
+## 手動修正是怎麼做的？
 
-## 類型對評分的影響
+在 detail header 的 page type 區塊，點編輯後會打開 **Page Type Override Dialog**。
 
-不同頁面類型有不同的評分權重：
+這個 dialog 目前提供：
 
-### Article 頁面
+1. 選主類型
+2. 選 subtype
+3. 直接輸入自訂 subtype
+4. 在已有 override 時移除 override
 
-| 維度 | 權重 | 說明 |
-|-----|------|------|
-| AEO | 25% | 標準 |
-| Technical | 25% | 略降 |
-| Content | 35% | **提高**（文章需要高品質內容） |
-| Competitor | 15% | 標準 |
+## Dialog 內有哪些實際行為？
 
-### Product 頁面
+### 切換主類型時，subtype 不一定會被清掉
 
-| 維度 | 權重 | 說明 |
-|-----|------|------|
-| AEO | 20% | 略降 |
-| Technical | 35% | **提高**（Schema 很重要） |
-| Content | 25% | 略降 |
-| Competitor | 20% | 略提高 |
+當你改主類型時，系統會先嘗試保留目前 subtype。  
+只有在新主類型下判定 subtype 不相容時，才會把它清空。
 
-### Tool 頁面
+### subtype 可以選預設，也可以輸入自訂值
 
-| 維度 | 權重 | 說明 |
-|-----|------|------|
-| AEO | 20% | 略降 |
-| Technical | 40% | **大幅提高** |
-| Content | 20% | **降低**（工具頁不需長文） |
-| Competitor | 20% | 略提高 |
+Dialog 裡除了提供各類型對應的預設 subtype 清單，也保留手動輸入欄位讓你填自訂 subtype。
 
-### FAQ 頁面
+### 有 override 時才會出現移除按鈕
 
-| 維度 | 權重 | 說明 |
-|-----|------|------|
-| AEO | 40% | **大幅提高**（FAQ 對 AI 搜尋很重要） |
-| Technical | 25% | 略降 |
-| Content | 25% | 標準 |
-| Competitor | 10% | 降低 |
+如果這頁目前已有 manual override，dialog 底部才會顯示 `Remove Override` 類型的按鈕。
 
-## 手動修正頁面類型
+## override 之後資料怎麼保存？
 
-如果自動判斷不準確，你可以手動修正：
+目前 override 會保存到 `page_type_overrides`，並以：
 
-### 修正步驟
+- `brand_id`
+- `url`
 
-1. 在審查結果頁面找到「頁面類型」區塊
-2. 點擊「修正類型」按鈕
-3. 從下拉選單選擇正確的類型
-4. 點擊「更新」
+作為唯一對應基礎。
 
-### 修正後的影響
+此外，URL 會先做 normalize，所以保存不是靠你表面上看到的字串原樣比較，而是用正規化後的 URL。
 
-- 系統會根據新類型重新計算分數
-- 建議清單會更新為新類型適用的建議
-- 不適用的建議會被移除
-- 可能新增之前沒有的建議
+這代表同一品牌、同一 URL 的手動設定會被記住，之後重新打開仍會生效。
 
-<Callout type="info">
-  手動設定的類型會被記住，下次審查同一頁面時會優先使用你設定的類型。
-</Callout>
+## 什麼情況下應該手動 override？
 
-## 常見問題
+### 情況 1：system type 明顯判錯
 
-### 頁面被判斷成錯誤的類型怎麼辦？
+例如：
 
-使用手動修正功能設定正確類型。如果你發現某類頁面經常被誤判，歡迎回報給我們改進演算法。
+- 服務說明頁被判成 article
+- 首頁被判成 listing
+- FAQ 很重的頁面被判成 other
 
-### 同一頁面可以是多種類型嗎？
+### 情況 2：主類型大致正確，但 subtype 太粗
 
-目前每個頁面只會被歸類為一種類型。如果頁面同時具有多種特徵（例如包含 FAQ 的產品頁），系統會選擇最主要的類型，但會在建議中涵蓋其他相關項目。
+例如同樣是 article，但其實更接近：
 
-### 類型判斷會影響 Google 的理解嗎？
+- guide article
+- case study
+- news article
 
-Otlex 的類型判斷只用於內部評分和建議生成，不會影響 Google 如何理解你的頁面。Google 主要依據頁面實際內容和 Schema Markup 來理解頁面類型。
+### 情況 3：recommendation 方向不對
+
+如果你看到建議內容就直覺覺得「這頁根本不是那種頁」，通常很值得先檢查 page type。
+
+## override 之後會影響什麼？
+
+至少會影響你在 header 中看到的 effective type / subtype。  
+而在實務上，它也會影響你如何解讀同一份 audit detail 的內容。
+
+更直白地說：
+
+- page type 判錯
+- 你對整份建議的理解就很容易偏掉
+
+因此 page type 不是裝飾性資訊，而是 recommendation 上下文的一部分。
+
+## 第一次判斷 page type 是否合理時，可以這樣看
+
+### 先看頁面的主要目的
+
+這頁主要是在：
+
+- 銷售商品
+- 回答問題
+- 作為首頁入口
+- 列出內容或商品
+- 提供文章 / 教學內容
+
+### 再看 URL 與版型
+
+如果 URL、版面、CTA 與 system type 完全不一致，通常就值得 override。
+
+### 最後再對照 recommendation
+
+如果建議內容一直在強調不相干的結構，常常代表分類有偏差。
+
+## 常見誤區
+
+### 誤區 1：分數高就不用管 page type
+
+不對。分數高不代表分類正確；分類錯誤仍可能讓 recommendation 失焦。
+
+### 誤區 2：只修主類型，不管 subtype
+
+如果你的內容規模大、分工細，subtype 很有價值，能幫團隊更準確理解頁面角色。
+
+### 誤區 3：把 page type 當一次性設定
+
+網站會改版，頁面用途也會改變。當頁面定位變了，page type 也應該重新檢查。
+
+## 建議工作流
+
+1. 打開 audit detail，先看 header 的 effective type
+2. 如果 effective type 看起來不合理，再看 system type 與 subtype
+3. 覺得確實判錯時，打開 override dialog
+4. 修正主類型與 subtype
+5. 回頭重新閱讀 recommendation，確認是否更貼合頁面用途
 
 ## 下一步
 
 <Cards>
-  <Card title="定期審查設定" href="/docs/seo-audit/scheduled-audits" />
-  <Card title="整站審查" href="/docs/seo-audit/site-audit" />
+  <Card title="執行第一次審查" href="/docs/seo-audit/first-audit" />
   <Card title="理解審查建議" href="/docs/seo-audit/understanding-recommendations" />
+  <Card title="整站設定檢查" href="/docs/seo-audit/site-audit" />
 </Cards>

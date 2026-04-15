@@ -1,0 +1,389 @@
+---
+title: GSC Explorer
+description: 用條件組合深入探索 Google Search Console 原始資料，對齊 `/tools/gsc-explorer` 的 onboarding、filter builder、saved filters、share stats 與結果表
+---
+
+## 先講定位：這不是洞察摘要頁，而是原始資料探索器
+
+GSC Explorer 的品牌路由是：
+
+```txt
+/{portalId}/{brandSlug}/tools/gsc-explorer
+```
+
+它不是先幫你整理答案的工具，而是讓你直接針對 Google Search Console 查詢資料下條件，自己驗證假設。
+
+最適合回答的問題包括：
+
+- 哪些 query 已經接近前段排名，只差最後一段優化
+- 哪些高曝光 query 的 CTR 明顯偏低
+- 排除品牌詞後，非品牌自然流量還剩多少
+- 某個 page / query 群組在指定日期區間的表現如何
+
+---
+
+## 使用前要先滿足哪些條件？
+
+| 條件 | 原因 |
+| --- | --- |
+| 已選擇品牌 | 所有查詢與篩選範本都綁在目前品牌 |
+| 已連接 GSC | 這頁直接查品牌的 GSC 資料 |
+| 你有明確想驗證的問題 | 這頁自由度高，不是自動洞察頁 |
+
+如果品牌還沒完成 GSC 連接，先看：[Google Search Console 整合](/docs/integrations/google-search-console)
+
+---
+
+## 第一屏其實有兩種樣子
+
+### 狀態 A：第一次進頁，還沒有任何條件
+
+當 `conditions` 與 `appliedConditions` 都是空的時候，頁面只會顯示：
+
+- Page Header
+- onboarding scenario cards
+
+這時候你還看不到：
+
+- filter builder
+- share stats
+- results table
+
+也就是說，這頁故意不會一進來就丟給你一張巨大的原始資料表。
+
+### 狀態 B：已經有編輯中條件，或已經套用過條件
+
+只要你：
+
+- 點過 onboarding 情境卡
+- 自己新增過條件
+- 載入過 saved filter
+
+頁面上方就會出現 filter builder。
+
+真正按下 `套用篩選` 之後，才會再往下出現：
+
+- share stats
+- results table
+
+---
+
+## 預設日期區間是什麼？
+
+這頁目前預設帶入：
+
+- 起始日：近 28 天前
+- 結束日：昨天
+
+也就是說，它預設看的是一段相對穩定的近期資料，而不是今天即時數字。
+
+---
+
+## Onboarding 情境卡目前有哪些？
+
+頁面初次進入時，會顯示 4 張 scenario cards：
+
+| 情境 | 實際載入的條件 |
+| --- | --- |
+| `Quick Win 排名機會` | `position >= 5`、`position <= 20`、`impressions >= 100` |
+| `CTR 優化機會` | `impressions >= 500`、`ctr <= 0.02` |
+| `排除品牌詞` | `query not contains ""` |
+| `Top Performers` | `clicks >= 10` |
+
+### 一個很重要的行為
+
+點情境卡時，系統只會把條件載入到 builder，不會自動查資料。
+
+你還是要自己按一次：
+
+```txt
+套用篩選
+```
+
+### `排除品牌詞` 為什麼點了之後還不會直接生效？
+
+因為它只先建立一條空的：
+
+```txt
+query not contains ""
+```
+
+你還需要把自己的品牌詞補進 value，才能真的排除品牌查詢。
+
+---
+
+## Filter Builder 實際包含哪些控制？
+
+只要 builder 出現，頁面上方目前會有：
+
+- 日期起訖
+- `新增條件`
+- `篩選範本`
+- `套用篩選`
+
+### 什麼時候會看到條件列？
+
+只有在 `conditions.length > 0` 時，builder 下方才會顯示一列列的條件編輯列。
+
+---
+
+## 每一條條件列有哪些欄位？
+
+每一列條件目前包含 4 個部分：
+
+- `field`
+- `operator`
+- `value`
+- 移除按鈕
+
+### 目前支援哪些 `field`？
+
+- `query`
+- `page_url`
+- `clicks`
+- `impressions`
+- `ctr`
+- `position`
+- `search_appearance`
+
+### 不同欄位會自動切不同 operator
+
+#### 文字欄位
+
+`query`、`page_url` 這類欄位可用：
+
+- `contains`
+- `not_contains`
+- `starts_with`
+- `ends_with`
+- `exact`
+- `regex`
+
+#### 數值欄位
+
+`clicks`、`impressions`、`ctr`、`position` 只提供：
+
+- `>=`
+- `<=`
+
+#### 列舉欄位
+
+`search_appearance` 目前只提供精準比對：
+
+- `=`
+
+可選值包括：
+
+- `web`
+- `REVIEW_SNIPPET`
+- `VIDEO`
+- `FAQ_RICH_RESULTS`
+
+### 切換欄位時會發生什麼？
+
+切到不同 field 時，row 會自動重設成對應的預設 operator：
+
+- 文字欄位預設 `contains`
+- 數值欄位預設 `gte`
+- `search_appearance` 預設 `exact` 並先帶 `web`
+
+---
+
+## `篩選範本` 實際怎麼運作？
+
+`篩選範本` 按鈕打開的是一個 dropdown，不是整頁管理頁。
+
+目前裡面分成兩群：
+
+- `預設`
+- `自訂`
+
+### 預設範本
+
+預設範本可直接載入，但不提供刪除。
+
+### 自訂範本
+
+自訂範本會顯示在另一組清單中，而且可以刪除。
+
+### 什麼時候可以存成範本？
+
+只有當目前 `currentConditions.length > 0` 時，dropdown 底部才會出現：
+
+```txt
+儲存目前條件…
+```
+
+按下後會打開一個 dialog，要求你輸入篩選名稱。
+
+### 載入範本後會直接查嗎？
+
+不會。
+
+載入範本時，系統只是把條件放回 builder，讓你可以：
+
+- 直接使用
+- 先微調
+- 再手動按 `套用篩選`
+
+這點很重要，因為很多人會誤以為載入後會自動刷新結果。
+
+---
+
+## 什麼時候資料真的會被查出來？
+
+只有在你按下 `套用篩選` 之後，系統才會把目前 `conditions` 複製成 `appliedConditions`，並真正送出查詢。
+
+同時會發生兩件事：
+
+- 分頁重設回第 1 頁
+- 查詢參數帶入目前日期、條件、排序與頁碼
+
+這也是為什麼「只是改日期」或「只是改 builder 裡的值」，頁面不會立刻更新表格。
+
+---
+
+## 套用後頁面會出現哪些區塊？
+
+### 1. Share Stats 摘要條
+
+只有在 `hasApplied` 且查詢成功時，頁面才會顯示這條摘要。
+
+它目前會告訴你：
+
+- 目前條件顯示了總點擊的幾 %
+- 目前條件顯示了總曝光的幾 %
+- 篩到多少筆結果
+
+並且直接附上：
+
+- filtered clicks / unfiltered clicks
+- filtered impressions / unfiltered impressions
+
+這條很適合用來判斷你切出來的集合是不是太小，或者其實已經佔了大多數流量。
+
+### 2. Results Table
+
+套用後才會顯示結果表。表格欄位目前是：
+
+| 欄位 | 是否可排序 |
+| --- | --- |
+| `query` | 可排序 |
+| `page_url` | 不可排序 |
+| `clicks` | 可排序 |
+| `impressions` | 可排序 |
+| `CTR` | 可排序 |
+| `position` | 可排序 |
+
+### 排序規則
+
+預設排序是：
+
+- `clicks`
+- `desc`
+
+點同一欄時，會在 `asc / desc` 間切換。
+切換排序時，頁面會回到第 1 頁。
+
+### 分頁規則
+
+目前結果表固定：
+
+- 每頁 20 筆
+- 顯示 `第 x / y 頁`
+- 顯示總筆數
+- 只有左右箭頭換頁
+
+---
+
+## 這頁目前有哪些常見狀態？
+
+### 載入中
+
+結果表會顯示多列 skeleton rows。
+
+### 查詢錯誤
+
+結果區塊會直接顯示錯誤訊息文字，不會再渲染表格。
+
+### 查無資料
+
+如果套用後結果為 0 筆，頁面會在結果區顯示空文案，而不是回到 onboarding。
+
+這一點很重要：
+
+- onboarding 代表你還沒開始查
+- empty results 代表你已經查了，但條件沒有命中資料
+
+---
+
+## 實務上最常見的四種工作流
+
+### 工作流 A：找 Quick Win
+
+1. 點 `Quick Win 排名機會`。
+2. 視需要調整曝光或排名門檻。
+3. 按 `套用篩選`。
+4. 依 `position`、`impressions` 排序。
+5. 把值得優化的 query 帶去 [排名追蹤](/docs/ranking) 或 [AI 內容生成](/docs/ai-content)。
+
+### 工作流 B：找 CTR 問題
+
+1. 點 `CTR 優化機會`。
+2. 視品牌規模調整 `impressions` 門檻。
+3. 套用後找高曝光低 CTR 的 query。
+4. 回原頁調整標題、描述或 snippet。
+
+### 工作流 C：只看非品牌流量
+
+1. 點 `排除品牌詞`。
+2. 補上品牌詞。
+3. 套用條件。
+4. 用 share stats 看非品牌 query 佔整體流量多少。
+
+### 工作流 D：建立團隊共用範本
+
+1. 先手動組一套條件。
+2. 存成自訂範本。
+3. 每週或每月載入同一組條件。
+4. 用同一個觀察口徑做固定巡檢。
+
+---
+
+## 和哪些模組最常一起用？
+
+| 模組 | 分工 |
+| --- | --- |
+| [關鍵字研究](/docs/tools/keyword-research) | 幫你整理機會詞與切入方向 |
+| [排名追蹤](/docs/ranking) | 針對你決定要追的關鍵字做持續追蹤 |
+| [AI 內容生成](/docs/ai-content) | 把值得擴寫的 query 轉成主題與文章 |
+| [Google Search Console 整合](/docs/integrations/google-search-console) | 確保資料來源正確接通 |
+
+---
+
+## 常見問題
+
+### 為什麼我進頁後沒看到表格？
+
+因為第一屏預設只顯示 onboarding。你要先建立條件，再按 `套用篩選`。
+
+### 為什麼我改了 builder 裡的條件，結果表沒立刻變？
+
+因為 builder 內是編輯中條件，不是已套用條件。要按一次 `套用篩選` 才會重新查。
+
+### 載入 saved filter 為什麼沒有直接刷新？
+
+這是刻意設計。載入只是把條件放回 builder，讓你先調整。
+
+### `search_appearance` 為什麼沒有很多 operator？
+
+因為目前它被當成列舉欄位，只支援精準比對。
+
+## 下一步
+
+<Cards>
+  <Card title="關鍵字研究" href="/docs/tools/keyword-research" />
+  <Card title="排名追蹤" href="/docs/ranking" />
+  <Card title="AI 內容生成" href="/docs/ai-content" />
+  <Card title="Google Search Console 整合" href="/docs/integrations/google-search-console" />
+</Cards>

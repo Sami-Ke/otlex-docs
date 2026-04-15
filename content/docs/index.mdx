@@ -1,74 +1,131 @@
 ---
 title: 歡迎使用 Otlex
-description: Otlex 是一款為行銷人員和 SEO 專家設計的 AI 驅動內容行銷平台，幫助你從策略規劃到內容產出提升效率。
+description: 這份 Help Center 以目前 App 介面、實際 route 與已驗證功能為準，幫你快速找到正確模組與下一篇該讀的文件
 ---
 
-## 什麼是 Otlex？
+## 這份 Help Center 的定位
 
-Otlex 是專為內容行銷團隊打造的一站式 AI SEO 平台。透過智慧化的內容審查、內容生成、排名追蹤、內容地圖視覺化、整合分析等功能，幫助你：
+Otlex 把 **SEO 監控、內容規劃、AI 生成、專用工具、設定治理** 放在同一個品牌工作空間內。這份 Help Center 的重點不是介紹理念，而是回答下面幾種實際問題：
 
-- **AI Search 審查**：深度分析網頁的 SEO 健康度，針對傳統搜尋引擎與 AI 搜尋引擎（如 ChatGPT、Perplexity）提供優化建議
-- **自動化排程（Scheduler）**：定期執行 SEO 審查、網站爬蟲、內容重複檢測、競爭對手分析、分析同步、商家資訊提要（依方案/權限啟用），支援每日/每週/每月頻率
-- **AI 內容生成**：基於品牌風格與關鍵字洞察，快速產出文章草稿與改寫版本，並支援發佈到 CMS 或匯出
-- **內容地圖（Content Map）**：視覺化呈現網站的內容結構與內部連結關係，發現內容缺口與優化機會
-- **整合與追蹤**：連接 Google Search Console / Google Analytics（GA4），並提供以 GSC 為主的排名與內容洞察
-- **AI Bot Tracking**：追蹤 AI bots（例如 ChatGPT / Perplexity）對你網站的存取行為，補足傳統分析工具看不到的流量面向
-- **AI 智慧助手**：App 內建 AI Chatbot，可即時回答你的 SEO 問題並協助操作
+- 你目前這個需求，應該去 `/{portalId}/{brandSlug}/*` 的哪個模組？
+- 某個頁面實際有哪些 tab、卡片、side panel 或驗證步驟？
+- 做完某一步之後，下一篇文件該接哪裡？
+- 哪些文件是在講「設定與安裝」，哪些文件是在講「報表與操作」？
 
-## 核心功能模組
+## 先判斷你在哪一層
 
-### 策略儀表板
+Otlex 目前的產品路由大致分成四層。先知道自己在哪一層，讀文件會快很多。
 
-| 功能 | 說明 |
-|------|------|
-| 儀表板 | 營運數據總覽：流量趨勢、內容洞察、頁面類型分析、快速致勝建議、關鍵字機會矩陣、權威性快照、Schema 涵蓋矩陣 |
-| 內容地圖 | 視覺化網站內容結構：多檢視模式、分析內部連結與主題群集（需 GSC + 爬蟲連接） |
-| AI Search 審查 | 全面檢測網頁 SEO 問題，包含 AEO、技術 SEO、內容品質評分、競品對比 |
-| 排名追蹤（以 GSC 為主） | 監控關鍵字排名變化、趨勢分析、排名警報、AI 搜尋影響分析（GSC 通常有 2–3 天延遲） |
-| AI Readiness | 評估網站內容對 AI 搜尋引擎的友善程度，提供結構化資料分析與優化建議 |
+| 層級 | 典型路由 | 你會做什麼 | 建議先看 |
+|------|------|------|------|
+| **品牌工作區** | `/{portalId}/{brandSlug}/...` | Dashboard、SEO Audit、Topics、Generation、Tools、Sentinel、Ranking | [儀表板](/docs/dashboard)、[SEO 審查](/docs/seo-audit)、[AI 內容生成](/docs/ai-content) |
+| **品牌設定** | `/{portalId}/{brandSlug}/settings/...` | Website、Brand、AI、API、Integrations、AI Bot Tracking 安裝 | [設定中心](/docs/settings) |
+| **組織 / 帳務** | `/settings/{portalId}/...`、帳務相關頁 | 方案、訂閱、成員、邀請 | [帳務與方案](/docs/account-billing) |
 
-### 內容工作流
+<Callout type="info">
+  本站文件以品牌使用者會實際操作到的品牌工作區與品牌設定為主，重點會放在你在產品端真的看得到、會操作到的頁面與流程。
+</Callout>
 
-| 功能 | 說明 |
-|------|------|
-| 主題（Topics） | 主題生成設定、已生成主題、內容策略 Tab、競品內容差距分析（Gap analysis） |
-| 文章生成（Generation） | 以主題為中心建立生成條件，透過背景任務產生文章草稿；含生成設定、已生成文章、內容表現分析 |
-| 文章編輯器 | 富文字/HTML 編輯、插入圖片、選取文字請 AI 改寫、內部連結建議、註解與協作、歷史版本 |
-| 社群貼文 | 產生多平台社群貼文草稿（支援 UTM），在「社群運營」集中管理貼文、排程與平台帳號 |
-| 自動發佈 | 設定自動發佈排程、CMS 目標地址整合（需在整合設定中啟用） |
-| 發布與匯出 | WordPress / Webflow / Notion / Google Docs 等目的地（依設定啟用），Shopify UI 即將開放 |
+## 依目標找模組
 
-### 專用工具
+### 第一次上線
 
-| 工具 | 說明 |
-|------|------|
-| FAQ Schema 工具 | 自動生成 FAQ 問答並匯出 JSON-LD 結構化資料；支援儲存與管理已生成的 FAQ |
-| 內部連結工具 | 分析全站內容，建議最佳內部連結機會 |
-| 關鍵字研究 | 以 GSC 資料與外部 API（DataForSEO）為基礎的關鍵字探索與洞察 |
-| 重複內容偵測 | 檢測網站內是否存在重複或相似的頁面內容 |
-| 競爭對手分析 | 深度分析競品網站的 SEO 策略、關鍵字涵蓋與內容差距 |
-| 內容衰退檢測 | 識別流量或排名下降的既有內容，提供修復與更新建議 |
-| GSC 資料探索器 | 深入探索 Google Search Console 原始數據，發現隱藏的搜尋機會 |
-| 結構化資料分析 | 分析網站的 Schema Markup 實作狀態與涵蓋率 |
-| 品牌提及追蹤 | 追蹤品牌在外部網站的提及與引用情況 |
-| 商品目錄最佳化 | 針對電商網站的商品頁面進行 SEO 最佳化分析（依方案啟用） |
-| 頁面類型管理 | 分類與管理網站頁面類型，調整各類型的 SEO 評分權重 |
+| 你的目標 | 先看哪篇 | 然後接著看 |
+|------|------|------|
+| 建立品牌、讓工作區能開始運作 | [入門指南](/docs/getting-started) | [建立品牌](/docs/getting-started/create-brand) |
+| 串接 Search Console / Analytics | [整合設定](/docs/integrations) | [連接 Google Search Console](/docs/getting-started/connect-gsc) |
+| 跑第一次網站檢查 | [SEO 審查](/docs/seo-audit) | [執行第一次 SEO 審查](/docs/getting-started/first-audit) |
 
-### 成效追蹤
+### 找問題與優先順序
 
-| 功能 | 說明 |
-|------|------|
-| 排名追蹤（以 GSC 為主） | 關鍵字追蹤、趨勢分析、排名警報、AI 搜尋影響分析（GSC 通常有 2–3 天延遲） |
-| AI Readiness | 評估網站內容對 AI 搜尋引擎的友善程度，提供結構化資料分析與優化建議 |
-| 內容機會（Opportunities） | 主題發現與內容差距分析，找出值得投資的新內容方向 |
-| AI Bot Tracking | 追蹤 AI 爬蟲存取行為，分析 AI 搜尋對網站的影響 |
-| 排程器（Scheduler） | 自動化排程：SEO 審查、網站爬蟲、重複內容偵測、競爭對手分析、分析同步、商家資訊提要 |
+| 模組 | 你會拿它來做什麼 | 對應文件 |
+|------|------|------|
+| [儀表板](/docs/dashboard) | 看跨模組摘要、快速異常與優先處理方向 | [儀表板](/docs/dashboard) |
+| [SEO 審查](/docs/seo-audit) | 看單頁 / 整站檢查、建議優先順序、Site Configuration | [SEO 審查](/docs/seo-audit) |
+| [Sentinel](/docs/sentinel) | 追最近發生的 SEO 變化事件，再跳回細節頁處理 | [Sentinel](/docs/sentinel) |
+| [排名追蹤](/docs/ranking) | 用 GSC 觀察關鍵字、警報、AI Search Impact | [排名追蹤](/docs/ranking) |
+| [AI Readiness](/docs/ai-readiness) | 從 AI 理解與語意覆蓋角度檢查頁面品質 | [AI Readiness](/docs/ai-readiness) |
+| [AI Bot Tracking](/docs/ai-tracking) | 看 AI crawler、AI referrer、GEO、Citation Intelligence | [AI Bot Tracking](/docs/ai-tracking) |
 
-### 任務管理
+### 規劃主題與產內容
 
-| 功能 | 說明 |
-|------|------|
-| 任務管理 | 集中管理 SEO 優化任務與票券，統一追蹤待辦項目 |
+| 模組 | 實際路由 | 你會做什麼 | 對應文件 |
+|------|------|------|------|
+| Topics | `/{portalId}/{brandSlug}/topics` | 生成設定、主題清單、內容策略 | [AI 內容生成](/docs/ai-content) |
+| Topic Detail | `/{portalId}/{brandSlug}/topics/:topicId` | 編修摘要、大綱、關鍵字、文章生成前準備 | [AI 內容生成](/docs/ai-content) |
+| Generation | `/{portalId}/{brandSlug}/generation` | 建立文章、看已生成文章、內部連結工作台 | [AI 內容生成](/docs/ai-content) |
+| Generation Article | `/{portalId}/{brandSlug}/generation/:articleId` | 編輯器、版本、FAQ、Publish、Social Posting | [生成你的第一篇文章](/docs/ai-content/create-article) |
+| Social Operations | `/{portalId}/{brandSlug}/social-operations` | 集中管理貼文草稿、排程與平台帳號 | [社群運營](/docs/social-operations) |
+
+### 用專用工具補齊細節
+
+| 工具 | 最適合什麼情境 | 對應文件 |
+|------|------|------|
+| [FAQ Schema](/docs/tools/faq-schema) | 你已知道 FAQ 題目，想產出結構化資料與多格式匯出 | [FAQ Schema](/docs/tools/faq-schema) |
+| [結構化資料分析](/docs/tools/structured-data) | 你想先盤點全站 schema 覆蓋，再決定補哪些頁 | [結構化資料分析](/docs/tools/structured-data) |
+| [內部連結](/docs/tools/internal-links) | 你想批次找語意相關頁面並補內連 | [內部連結](/docs/tools/internal-links) |
+| [關鍵字研究](/docs/tools/keyword-research) | 你想從關鍵字切入，找新內容機會 | [關鍵字研究](/docs/tools/keyword-research) |
+| [Research Vault](/docs/tools/research-vault) | 你有素材、討論串、研究片段要整理成後續內容資產 | [Research Vault](/docs/tools/research-vault) |
+| [內容衰退檢測](/docs/tools/content-decay) | 你想找出曝光 / 點擊下滑頁並安排修訂 | [內容衰退檢測](/docs/tools/content-decay) |
+| [GSC Explorer](/docs/tools/gsc-explorer) | 你想用條件組合深查 GSC 明細資料 | [GSC Explorer](/docs/tools/gsc-explorer) |
+| [品牌提及追蹤](/docs/tools/brand-mentions) | 你想看 mentions、未連結提及與週報摘要 | [品牌提及追蹤](/docs/tools/brand-mentions) |
+| [商品目錄最佳化](/docs/tools/catalog-optimizer) | 你想優化 feed / catalog 並匯出結果 | [商品目錄最佳化](/docs/tools/catalog-optimizer) |
+
+### 設定與治理
+
+| 模組 | 實際路由 | 最常做的事 | 對應文件 |
+|------|------|------|------|
+| Website Settings | `.../settings` | 核對網站、quota、onboarding 與組織資訊 | [設定中心](/docs/settings) |
+| Brand Settings | `.../settings/brand/:tab` | 品牌資料、AI 策略、寫作風格、作者、Local SEO、內容語系 | [品牌設定](/docs/settings/brand) |
+| AI Settings | `.../settings/ai` | 選 provider、自備 key 或平台管理模式 | [AI 設定](/docs/settings/ai) |
+| API Keys | `.../settings/api` | 管理功能用 API keys 與指派範圍 | [API Keys](/docs/settings/api) |
+| Integrations | `.../settings/integrations/:tab` | Analytics、Publishing、Tracking 與指南 | [整合設定](/docs/integrations) |
+| AI Bot Tracking Setup | `.../settings/ai-bot-tracking` | 產 tracking key、選安裝方式、驗證是否開始收數 | [AI Bot Tracking 設定](/docs/settings/ai-bot-tracking) |
+
+## 四條最常見工作流
+
+### 工作流 A：剛建立品牌，要把資料源接起來
+
+1. 先看 [建立品牌](/docs/getting-started/create-brand)
+2. 再看 [設定中心](/docs/settings) 確認網站與品牌設定
+3. 接著看 [連接 Google Search Console](/docs/getting-started/connect-gsc)
+4. 最後跑 [第一次 SEO 審查](/docs/getting-started/first-audit)
+
+### 工作流 B：發現流量異常，要先定位問題
+
+1. 先看 [儀表板](/docs/dashboard)
+2. 再進 [Sentinel](/docs/sentinel) 找最近事件
+3. 回 [SEO 審查](/docs/seo-audit) 或 [排名追蹤](/docs/ranking) 核對原始狀態
+4. 需要排程重跑時，再看 [排程審查](/docs/seo-audit/scheduled-audits)
+
+### 工作流 C：從題材一路做到文章發佈
+
+1. 先在 [Opportunities](/docs/opportunities) 或 [關鍵字研究](/docs/tools/keyword-research) 找題目
+2. 進 [AI 內容生成](/docs/ai-content) 處理 Topics 與 Generation
+3. 在文章頁完成 FAQ、內連、版本與發布
+4. 如果還要延伸貼文，再接 [社群運營](/docs/social-operations)
+
+### 工作流 D：要看 AI 流量，但報表還沒資料
+
+1. 先看 [AI Bot Tracking 設定](/docs/settings/ai-bot-tracking)
+2. 完成 tracking API key、方法選擇與驗證
+3. 再回 [AI Bot Tracking](/docs/ai-tracking) 看 crawler / referrer / GEO 報表
+
+## 功能名稱對照表
+
+如果你是從 UI 名稱或網址片段回來找文件，可以直接對照這張表。
+
+| UI 名稱 / 路由片段 | 先看哪篇 | 常一起看的延伸文件 |
+|------|------|------|
+| `seo-audit` | [SEO 審查](/docs/seo-audit) | [建議解讀](/docs/seo-audit/understanding-recommendations) |
+| `topics` / `generation` | [AI 內容生成](/docs/ai-content) | [生成你的第一篇文章](/docs/ai-content/create-article) |
+| `content-map` | [內容地圖](/docs/content-map) | [Content Clusters](/docs/content-clusters) |
+| `ranking` | [排名追蹤](/docs/ranking) | [AI Bot Tracking](/docs/ai-tracking) |
+| `ai-readiness` | [AI Readiness](/docs/ai-readiness) | [結構化資料分析](/docs/tools/structured-data) |
+| `faq-schema` / `structured-data` | [FAQ Schema](/docs/tools/faq-schema) | [結構化資料分析](/docs/tools/structured-data) |
+| `research-vault` | [Research Vault](/docs/tools/research-vault) | [FAQ Schema](/docs/tools/faq-schema) |
+| `settings/brand` | [品牌設定](/docs/settings/brand) | [AI 內容生成](/docs/ai-content) |
+| `settings/ai-bot-tracking` | [AI Bot Tracking 設定](/docs/settings/ai-bot-tracking) | [AI Bot Tracking](/docs/ai-tracking) |
 
 ## 快速開始
 
@@ -76,24 +133,24 @@ Otlex 是專為內容行銷團隊打造的一站式 AI SEO 平台。透過智慧
   <Card title="建立你的第一個品牌" href="/docs/getting-started/create-brand" />
   <Card title="連接 Google Search Console" href="/docs/getting-started/connect-gsc" />
   <Card title="執行第一次 SEO 審查" href="/docs/getting-started/first-audit" />
-  <Card title="設定定期審查 / 自動化排程" href="/docs/seo-audit/scheduled-audits" />
+  <Card title="設定中心總覽" href="/docs/settings" />
 </Cards>
 
-## 深入了解
+## 進一步深入
 
 <Cards>
-  <Card title="儀表板" href="/docs/dashboard" />
-  <Card title="排名追蹤" href="/docs/ranking" />
-  <Card title="AI Bot Tracking" href="/docs/ai-tracking" />
-  <Card title="社群運營" href="/docs/social-operations" />
+  <Card title="Opportunities" href="/docs/opportunities" />
+  <Card title="Content Clusters" href="/docs/content-clusters" />
+  <Card title="Sentinel" href="/docs/sentinel" />
+  <Card title="Research Vault" href="/docs/tools/research-vault" />
+  <Card title="任務管理" href="/docs/task-management" />
   <Card title="專用工具" href="/docs/tools" />
-  <Card title="方案比較" href="/docs/account-billing/plans" />
 </Cards>
 
-## 需要幫助？
+## 最後的快速判斷
 
-如果在使用過程中遇到任何問題，你可以：
-
-- 使用 App 內的 **AI 智慧助手**（Chatbot）即時詢問操作問題
-- 查閱本 Help Center 的詳細教學文章
-- 發送 Email 至 [support@ethorx.com](mailto:support@ethorx.com)
+- **你要先找問題**：先看 [SEO 審查](/docs/seo-audit) 或 [Sentinel](/docs/sentinel)
+- **你要先找題材**：先看 [Opportunities](/docs/opportunities) 或 [關鍵字研究](/docs/tools/keyword-research)
+- **你要開始做內容**：先看 [AI 內容生成](/docs/ai-content)
+- **你要安裝或調設定**：先看 [設定中心](/docs/settings)
+- **你已經知道工具名，但不清楚它做什麼**：先看 [專用工具](/docs/tools)

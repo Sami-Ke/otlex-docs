@@ -1,0 +1,328 @@
+---
+title: 任務管理
+description: 把 SEO 建議、內容待辦與跨團隊工作收斂到任務池、我的任務與票券，讓優化不只停留在分析結果
+---
+
+## 你可以用它做什麼
+
+任務管理是把「發現問題」變成「有人真的去做」的地方。  
+它不是單純待辦清單，而是一套從來源項目、個人執行，到 ticket 管理的工作流。
+
+它最適合這三類情境：
+
+- **SEO 審查後要落地執行**：把建議轉成可追蹤任務
+- **內容與 SEO 團隊多人協作**：把不同工作指派給不同角色
+- **需要把多個任務收斂成一張工單**：用 ticket 做跨人追蹤
+
+## 入口與分頁怎麼運作？
+
+### 實際路由
+
+品牌內的任務管理主頁是 `/task`，並透過 query string 控制主分頁：
+
+- `/task?tab=pool`
+- `/task?tab=my-tasks`
+- `/task?tab=tickets`
+
+所以它不是三個完全獨立路由，而是一個統一頁面中的三個主 tab。
+
+## 主頁上有哪些固定區塊？
+
+### 1. Page Header
+
+頁首會顯示：
+
+- 標題
+- 說明
+- help popover
+
+### 2. Toolbar
+
+toolbar 左側是主分頁切換：
+
+- **任務池**
+- **我的任務**
+- **票券**
+
+右側動作區會依目前 tab 改變，不是三個 tab 都長一樣。
+
+## 三個主分頁的實際分工
+
+| 分頁 | 真正用途 |
+|------|------|
+| **任務池（Pool）** | 收集待認領工作，先整理、篩選、選多筆建立 ticket |
+| **我的任務（My Tasks）** | 看自己目前在追蹤的工作，更新狀態、用 list / board 推進 |
+| **票券（Tickets）** | 管理工單，切 list / board，並進 ticket detail 看子任務與 timeline |
+
+<Callout type="info">
+  簡單說：**Pool 是來源池，My Tasks 是執行工作台，Tickets 是跨任務協作層。**
+</Callout>
+
+## Tab 1：任務池（Pool）
+
+任務池不是「我的待辦」，而是所有待認領 / 待整理的來源項目。
+
+### 來源項目可能包含哪些類型？
+
+目前任務池會收這些類型：
+
+- recommendation
+- topic
+- article
+- gap suggestion
+- internal link
+- content duplication
+- background job
+
+也就是說，它不只收 SEO recommendation，還會收內容與工具模組帶來的待處理項目。
+
+### Pool 頁面上有哪些區塊？
+
+#### Summary Badges
+
+頁面上方會先顯示總數與類型摘要，例如：
+
+- SEO recommendations
+- topics
+- articles
+- background jobs
+
+#### Filters
+
+任務池目前支援：
+
+- 搜尋
+- 品牌多選
+- 類型多選
+- 優先級多選
+
+#### List View
+
+任務池目前是列表式工作區，欄位包含：
+
+- 勾選框
+- 類型
+- 品牌
+- 標題
+- 優先級
+- 建立日期
+
+### 任務池最重要的批次動作
+
+只要勾選多筆項目，就會出現 selection bar，讓你：
+
+- 全選 / 取消全選
+- 直接 `建立 Ticket`
+
+所以任務池的核心任務不是改狀態，而是**先整理來源，再把它們組成工單**。
+
+## Tab 2：我的任務（My Tasks）
+
+這裡才是執行者最常停留的地方。
+
+### 這個 tab 有哪兩種視圖？
+
+| 視圖 | 適合做什麼 |
+|------|------|
+| **List** | 逐筆檢查、篩選、改狀態、送回任務池 |
+| **Board** | 依狀態拖拉推進任務 |
+
+### 右上角會出現哪些操作？
+
+當你在 `My Tasks` tab，toolbar 右側會顯示：
+
+- `List / Board` 切換
+- `Add Task`
+- `Manage Status`
+
+### `Manage Status` 在管什麼？
+
+這裡使用的是和 SEO Audit 共用的自訂狀態系統。  
+也就是說，你在 My Tasks 看到的狀態，不是硬寫死 4 個值，而是可配置的 status 集合。
+
+### My Tasks 的 filters
+
+目前支援：
+
+- 搜尋
+- 類型
+- 狀態
+- 優先級
+
+### List View 能做什麼？
+
+列表模式下，你可以：
+
+- 多選任務
+- 批量送回任務池
+- 單筆改狀態
+- 看來源 URL
+- 用操作選單把單筆任務送回 pool
+
+### 一個重要細節
+
+只有 `recommendation` 類型的項目是可點進 detail 的。  
+不是所有任務列都會打開 detail panel。
+
+### Board View 能做什麼？
+
+看板模式會依目前的自訂狀態，把任務分成多個直欄。  
+你可以：
+
+- 直接拖拉任務卡
+- 把任務移到另一個狀態欄
+- 點 recommendation 類型卡片查看細節
+
+## Tab 3：票券（Tickets）
+
+這一層是把多個任務打包成一張工單。
+
+### Toolbar 右側有哪些操作？
+
+當你切到 `Tickets`，右側會顯示：
+
+- `List / Board` 切換
+- `Add Ticket`
+
+### 票券目前有哪兩種主要視圖？
+
+| 視圖 | 適合什麼情境 |
+|------|------|
+| **List** | 想大量管理票券、展開看子任務、做批量刪除 |
+| **Board** | 想依工單狀態推進 |
+
+## Tickets 的實際狀態
+
+票券資料本身支援：
+
+- `open`
+- `in_progress`
+- `review`
+- `done`
+- `archived`
+
+### 但 board 目前主要顯示哪幾欄？
+
+看板主要用：
+
+- Open
+- In Progress
+- In Review
+- Done
+
+`archived` 不在主要看板欄位裡。
+
+## Ticket List View 目前能做什麼？
+
+列表模式下，你可以：
+
+- 勾選多張票券
+- 批量刪除
+- 展開單張票券看底下 tasks
+- 直接改 ticket status
+
+### 展開列之後會看到什麼？
+
+展開後會顯示這張 ticket 下面的子任務，不需要先離開列表頁。
+
+## Ticket Board View 目前能做什麼？
+
+看板模式下，每張 ticket card 會顯示：
+
+- title
+- priority
+- ticket number
+- 任務完成進度條
+- 品牌摘要
+- due date
+
+你可以直接把 card 拖到另一個狀態欄，完成工單層級的狀態切換。
+
+## Ticket Detail Page 有哪些內容？
+
+進入單張 ticket 的實際路由是：
+
+- `/tickets/:ticketId`
+
+### 頁面結構
+
+ticket detail 目前主要分成三塊：
+
+| 區塊 | 用途 |
+|------|------|
+| **Header** | 看 ticket 基本資訊，並返回 `/task?tab=tickets` |
+| **Tasks / Timeline tabs** | 看子任務與留言 / 歷程 |
+| **Sidebar** | 看 assignee、成員與其他細節 |
+
+### 內部 tabs
+
+ticket detail 內還有兩個子 tab：
+
+- **Tasks**
+- **Timeline**
+
+所以如果你是 PM 或 owner，真正追 ticket 進度通常會在 detail page 做，而不是只停留在 ticket list。
+
+## 建議工作流
+
+### 工作流 A：先從來源池整理，再組 ticket
+
+1. 到 `Pool`
+2. 用品牌 / 類型 / 優先級 filters 縮小範圍
+3. 勾選同一批相關任務
+4. `建立 Ticket`
+5. 再到 `Tickets` 追蹤整體進度
+
+### 工作流 B：個人每天處理待辦
+
+1. 進 `My Tasks`
+2. 用 search / status / priority 先縮小清單
+3. 依情況切 `List` 或 `Board`
+4. 更新狀態、處理來源頁
+5. 不再處理的項目可送回 pool
+
+### 工作流 C：主管追跨任務工作
+
+1. 進 `Tickets`
+2. 用 list 看大量票券或用 board 看整體流動
+3. 點進單張 ticket
+4. 在 detail 頁看 tasks 與 timeline
+
+## 這個模組最適合搭配哪些上游來源？
+
+| 上游模組 | 常見帶進來的工作 |
+|------|------|
+| [SEO 審查](/docs/seo-audit) | FAQ、Schema、title/meta、內連、技術修正 |
+| [排名追蹤](/docs/ranking) | 排名波動後續處理 |
+| [內容地圖](/docs/content-map) | 孤島頁、內連缺口、群集補強 |
+| [AI 內容生成](/docs/ai-content) | 撰稿、改寫、補內容、發佈任務 |
+| [專用工具](/docs/tools) | 結構化資料補齊、內容衰退修復、重複內容處理 |
+
+## 常見問題
+
+### 任務池和票券一定要一起用嗎？
+
+不一定。小團隊可以先只用 `My Tasks`；當工作需要多人協作與整體追蹤時，再升級成 ticket。
+
+### `My Tasks` 和 `Pool` 的差別是什麼？
+
+- **Pool**：還在待整理 / 待認領的來源項目
+- **My Tasks**：已進入執行與狀態管理的工作
+
+### 票券看板是不是可以拖拉？
+
+可以。Ticket board 目前支援把 card 拖到不同狀態欄。
+
+### 完成任務後怎麼確認真的修好了？
+
+任務管理只負責執行追蹤，不會自動替你驗證成果。  
+完成後，還是要回原來源模組重新確認。
+
+## 下一步
+
+<Cards>
+  <Card title="SEO 審查" href="/docs/seo-audit" />
+  <Card title="內容地圖" href="/docs/content-map" />
+  <Card title="排名追蹤" href="/docs/ranking" />
+  <Card title="專用工具" href="/docs/tools" />
+</Cards>

@@ -1,0 +1,263 @@
+---
+title: 設定中心
+description: 對齊品牌範圍 `settings` 路由的實際頁面結構，整理 Website Settings、品牌設定、AI、API Keys、Integrations 與 AI Bot Tracking 的分工
+---
+
+## 先講清楚：這裡的 `settings` 是哪一層？
+
+Help Center 這個章節講的是**品牌範圍**設定，不是個人帳號設定，也不是 organization billing。
+
+目前路由層級是：
+
+| 層級 | URL 形態 | 主要用途 |
+| --- | --- | --- |
+| 品牌工作區 | `/{portalId}/{brandSlug}/...` | 日常使用功能，例如 Dashboard、SEO Audit、AI Content |
+| 品牌設定 | `/{portalId}/{brandSlug}/settings/...` | 管理單一品牌的網站、AI、整合與追蹤設定 |
+| 組織 / 帳務 | `/settings/{portalId}/...` | 方案、成員、organization 級管理 |
+| 個人設定 | `/settings/profile` 等 | 個人偏好與安全設定 |
+
+因此當你看到品牌路徑下的 `settings`，它實際上是：
+
+```txt
+/{portalId}/{brandSlug}/settings
+```
+
+這頁對應的是 **Website Settings**，不是品牌資料總表。
+
+## 這個章節包含哪些文件？
+
+| 路由 | 對應文件 | 實際用途 |
+| --- | --- | --- |
+| `settings` | 本頁 | Website Settings，管理網站本體、品牌頁數上限、組織歸屬與 onboarding 狀態 |
+| `settings/brand/:tab` | [品牌設定](/docs/settings/brand) | 品牌資料、AI Strategy、Writing Style、Authors、Local SEO、Content Locale |
+| `settings/ai` | [AI 設定](/docs/settings/ai) | 決定品牌目前採用哪個 AI provider 模式 |
+| `settings/api` | [API Keys](/docs/settings/api) | 管理 provider profiles、測試連線、指派不同 AI context |
+| `settings/integrations/:tab` | [整合設定](/docs/integrations) | GA4、GSC、Publishing、Tracking 與對應說明 |
+| `settings/ai-bot-tracking(/:method)` | [AI Bot Tracking 設定](/docs/settings/ai-bot-tracking) | 建 tracking key、選安裝方法、驗證是否生效 |
+
+## `settings` 首頁實際在做什麼？
+
+根路由 `settings` 的重點不是「把所有設定塞在一頁」，而是先回答三個品牌層問題：
+
+1. 這個品牌目前實際可抓多少頁
+2. 這個品牌現在掛在哪個 organization / team
+3. 這個品牌 onboarding 是否真的完成
+
+所以它是一張**品牌運作狀態面板**，不是單純的導覽頁。
+
+## 這頁有哪些狀態？
+
+### 狀態 A：品牌仍在載入
+
+如果 brand context 還沒準備好，頁面中央只會顯示 loading state，不會先渲染半套卡片。
+
+### 狀態 B：目前沒有 active brand
+
+如果當前沒有品牌，頁面會顯示 no-brand empty state，並提供 `Retry` 重新抓品牌資料。
+
+### 狀態 C：正常管理狀態
+
+正常情況下，畫面會分成兩層：
+
+1. 上方 `WebsiteManagement`
+2. 下方三張設定卡與各自的 Side Panel
+
+## 第一層：`WebsiteManagement`
+
+在三張卡片之前，頁面會先渲染 `WebsiteManagement` 區塊。  
+這塊是網站 / 品牌本體管理區，不等同於配額設定或 AI 設定。
+
+實際使用上，通常會先在這裡確認：
+
+- 品牌網站本體是否正確
+- 網站核心設定是否已補齊
+- 品牌是否已經具備開始審查或生成內容的基本條件
+
+如果你是剛建完品牌，這一段通常是第一個要看的地方。
+
+## 第二層：三張卡片怎麼分工？
+
+| 卡片 | 你會在這裡確認什麼 |
+| --- | --- |
+| `Quota` | 品牌目前方案 tier、方案上限，以及品牌自己的 `max pages limit` |
+| `Organization & Team` | 品牌目前隸屬哪個 organization / tenant、掛在哪個 team |
+| `Onboarding` | onboarding 是否完成、是否被略過、各步驟與整合狀態 |
+
+這三張卡都不是直接在卡片上編輯，而是**點卡後打開 Side Panel**。
+
+## 卡片一：Quota
+
+### 卡片預覽會先顯示什麼？
+
+卡片本身會先顯示兩個摘要值：
+
+- 目前 plan tier
+- 目前品牌頁數上限 / 方案允許上限
+
+### 打開 Side Panel 之後會看到什麼？
+
+`Quota` panel 目前會顯示：
+
+- 目前方案 tier badge
+- 方案 pages quota badge
+- 目前品牌 domain badge
+- `max pages limit` 輸入欄位
+- `Save` 按鈕
+
+### 這裡最重要的規則
+
+UI 允許你輸入比方案上限更大的值，但後端最終仍會以方案 quota 做 clamp。  
+換句話說：
+
+- 你可以先填較大的數字
+- 介面會接受並提示
+- 真正執行抓取時，仍受方案可用上限限制
+
+### 什麼時候要先來看 Quota？
+
+- 覺得爬取頁數比預期少
+- 品牌 audit 只能跑一小部分頁面
+- 想確認問題是品牌上限，還是方案層上限
+
+## 卡片二：Organization & Team
+
+### 這張卡看的是什麼層級？
+
+這裡看的是品牌歸屬，不是 AI provider scope。
+
+它回答的是：
+
+- 這個品牌有沒有 tenant / organization
+- 目前 team 是哪一個
+- 是否需要調整 team 指派
+
+### Side Panel 內的實際欄位
+
+如果品牌有 organization，panel 會顯示：
+
+- organization 名稱
+- team 下拉選單
+- `Save` 按鈕
+
+如果品牌目前沒有 organization，則只會顯示對應說明，不會硬讓你選 team。
+
+### 什麼情況下要先檢查這裡？
+
+- 品牌顯示在錯誤團隊
+- 團隊視角下找不到這個品牌
+- 想確認品牌是不是根本沒有掛到 organization
+
+## 卡片三：Onboarding
+
+### 這張卡不是只給新手看的
+
+`Onboarding` 在目前實作裡更像品牌初始化健康檢查面板。  
+它會集中顯示：
+
+- onboarding 是否完成
+- 是否被略過
+- 是否仍在進行中
+- 每個主要步驟的完成狀態
+
+### 目前追蹤哪些步驟？
+
+目前面板會列出：
+
+- `welcome`
+- `brand setup`
+- `integrations`
+
+### `integrations` 是可展開的
+
+`integrations` 這一列可以展開，展開後會額外顯示：
+
+- GA4 是否已同步
+- GSC 是否已同步
+- 前往 `settings/integrations` 的入口按鈕
+
+這代表 onboarding 面板不是純顯示狀態，也能當成補設定的導航入口。
+
+### 可以重新啟動 onboarding 嗎？
+
+可以。panel 底部有重新啟動 onboarding 的按鈕。  
+成功後不只是改一個旗標，而是會重新打開 onboarding flow。
+
+## 什麼時候應該先來這頁？
+
+| 你的情境 | 為什麼先看 `settings` 首頁 |
+| --- | --- |
+| 爬取頁數不對 | 先看 Quota 與品牌上限是不是被卡住 |
+| 品牌掛到錯的 team | 先看 Organization & Team |
+| 產品功能沒全開，但又說不出卡在哪 | 先打開 Onboarding 看步驟與整合狀態 |
+| 不確定下一步該去哪個設定頁 | 先用這頁確認品牌目前整體狀態 |
+
+## 這頁和其他設定頁怎麼搭配？
+
+### 想改品牌定位、寫作風格或 locale
+
+請看 [品牌設定](/docs/settings/brand)。
+
+### 想切換 AI provider 模式
+
+請看 [AI 設定](/docs/settings/ai)。
+
+### 想建立 provider profile、測試 API key、指派不同模型用途
+
+請看 [API Keys](/docs/settings/api)。
+
+### 想接 GA4、GSC、CMS 或 AI Bot Tracking
+
+請看 [整合設定](/docs/integrations) 與 [AI Bot Tracking 設定](/docs/settings/ai-bot-tracking)。
+
+## 建議工作流
+
+### 工作流 A：品牌剛建好，先確認能不能開始用
+
+1. 先看 `WebsiteManagement`
+2. 打開 `Onboarding`
+3. 檢查 `brand setup`、GA4、GSC 是否完整
+4. 缺哪一步就跳去對應設定頁補完
+
+### 工作流 B：Audit 頁數和預期不一致
+
+1. 打開 `Quota`
+2. 比對品牌輸入上限與方案上限
+3. 調整 `max pages limit`
+4. 若仍受限，代表要回方案 / 訂閱層排查
+
+### 工作流 C：品牌被分到錯誤團隊
+
+1. 打開 `Organization & Team`
+2. 確認目前 organization 與 team
+3. 改成正確 team
+4. 儲存後回品牌工作流確認是否正常
+
+## 常見問題
+
+### 為什麼 `settings` 打開後不是品牌資料總表？
+
+因為 `/{portalId}/{brandSlug}/settings` 對應的是 `Website Settings`。  
+品牌欄位型設定集中在 `settings/brand/:tab`。
+
+### `AI 設定` 和 `API Keys` 有什麼差別？
+
+- `AI 設定`：決定品牌此刻採用哪個 provider 模式
+- `API Keys`：建立 provider profiles、測試、並指派到不同 AI context
+
+### `Integrations` 算這個章節的一部分嗎？
+
+算。它也是品牌設定的一環，只是內容較大，所以獨立成專章。
+
+### Onboarding 已完成後，這頁還有用嗎？
+
+有。之後它仍是你檢查品牌初始化完整度、整合狀態與 team 歸屬的入口。
+
+## 下一步
+
+<Cards>
+  <Card title="品牌設定" href="/docs/settings/brand" />
+  <Card title="AI 設定" href="/docs/settings/ai" />
+  <Card title="API Keys" href="/docs/settings/api" />
+  <Card title="整合設定" href="/docs/integrations" />
+  <Card title="AI Bot Tracking 設定" href="/docs/settings/ai-bot-tracking" />
+</Cards>

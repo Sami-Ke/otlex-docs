@@ -1,0 +1,223 @@
+---
+title: API Keys
+description: 對齊 `settings/api` 的實際管理介面，說明 provider scope、AI profile 建立與測試、以及不同 AI 使用情境的 profile 指派
+---
+
+## 這一頁在做什麼？
+
+`API Keys` 是品牌層的 AI provider profile 管理頁。  
+它不是只存一把金鑰，而是同時處理三件事：
+
+1. **品牌 / organization 的 provider scope**
+2. **單一 profile 的建立、編輯、測試與驗證**
+3. **不同 AI context 的 profile assignment**
+
+如果 [AI 設定](/docs/settings/ai) 是「選模式」，那這頁就是「把能用的 profile 建好，並把它分配到正確用途」。
+
+## 這頁有哪幾種實際狀態？
+
+### 狀態 A：一般品牌管理模式
+
+這是最完整的狀態。畫面會包含：
+
+- 頁首 scope 區塊
+- `APIKeyManager`
+- `Profile Form Panel`
+- `Profile List`
+- `Assignment Section`
+
+### 狀態 B：平台治理模式
+
+如果平台已統一接管 AI profiles：
+
+- scope 區塊可能不顯示
+- manager 內會改成 warning banner
+- 不會顯示建立 / 編輯 / 測試 / assignment 的完整細節
+
+這不是 bug，而是治理邊界。
+
+## 頁首 scope 區塊在回答什麼？
+
+scope 區塊的目的，是告訴你**這個品牌現在能不能自己管 profiles**。
+
+### 這塊會顯示哪些資訊？
+
+- 目前品牌屬於哪個 organization
+- 現在是 `tenant mode` 還是 `brand mode`
+- 這個品牌目前是不是沿用 organization profiles
+- 一個切換品牌 / organization provider 的 switch
+- 一個前往 organization 設定的按鈕
+
+### 三個最重要的判斷
+
+| 情況 | 代表什麼 |
+|------|------|
+| **scope = tenant** | 組織層統一管理，品牌不能自己切回 brand profiles |
+| **scope = brand** | 品牌可自行選 brand profiles 或改成沿用 organization profiles |
+| **Switch 顯示使用 org profiles** | 目前品牌實際上正在吃 organization 那組設定 |
+
+### 什麼時候 switch 不能動？
+
+switch 會在這些情況下不可切：
+
+- organization scope 本身就是 `tenant`
+- scope / brand mode 還在載入
+- 正在儲存 brand mode
+
+也就是說，**不是所有 organization 品牌都能在這頁自由改回 brand mode**。
+
+## 主管理器目前分成三塊
+
+| 區塊 | 用途 |
+|------|------|
+| **Profile Form Panel** | 建立 / 編輯單一 profile |
+| **Profile List** | 看所有 profile、測試、重新整理、打開編輯 |
+| **Assignment Section** | 把不同 AI context 指派到某個 profile |
+
+## 區塊一：Profile Form Panel
+
+這是一個 side panel，不是行內小表單。  
+它負責單一 profile 的建立與編輯。
+
+### 表單裡的關鍵欄位
+
+| 欄位 | 用途 |
+|------|------|
+| **Profile Name** | 幫 profile 命名，方便 assignment 時辨識 |
+| **Provider** | OpenAI、Gemini 等 provider |
+| **Base URL** | 可手填，也可套 provider 預設值 |
+| **Model** | 選 provider 內建模型，或手動指定 |
+| **API Key** | 輸入 / 更新這組 profile 的金鑰 |
+| **Priority** | 設定 profile 的優先順序 |
+| **Extra Settings** | 放 provider 額外需要的 JSON 設定 |
+| **Mark Valid** | 手動標記是否為有效 profile |
+
+### 這個 side panel 不是只有輸入欄位
+
+它還內建幾個輔助能力：
+
+- provider docs link
+- base URL suggestion buttons
+- 從 provider 抓模型清單
+- 顯示模型的 context window / release info
+- 儲存、刪除、測試目前表單中的 profile
+
+## 區塊二：Profile List
+
+Profile List 是日常維護區。  
+重點不是列清單而已，而是讓你快速回答：
+
+- 哪些 profiles 已可用
+- 哪些還沒驗證
+- 哪些需要測試或重抓
+
+### 每張 profile 卡會顯示什麼？
+
+| 資訊 | 說明 |
+|------|------|
+| **Profile 名稱** | 你建立的名稱 |
+| **Provider / Model** | 目前供應商與模型 |
+| **Validated / Not Validated** | 是否已驗證可用 |
+| **Source Brand** | 若有共用情況，會標示來源 brand |
+
+### 清單上可直接做的動作
+
+| 動作 | 用途 |
+|------|------|
+| **Test API** | 測這組 profile 是否真的可用 |
+| **Edit** | 打開 side panel 進行編輯 |
+| **Refresh** | 重抓目前 profiles |
+| **Add Profile** | 建新 profile |
+
+## 區塊三：Assignment Section
+
+這一區是很多人最容易忽略、但其實最關鍵的部分。
+
+它的用途是：**把不同 AI 使用情境，分別指派到不同 profile。**
+
+### 為什麼不能只建一組 profile 就好？
+
+因為不同 AI 任務通常需求不同：
+
+- 有些任務想壓成本
+- 有些任務需要更強模型
+- embedding 類任務只接受特定 provider
+
+### 實際怎麼操作？
+
+每個 AI context 會有自己的下拉選單，你可以：
+
+- 選 `auto select`
+- 指定某個可用 profile
+
+最後再按 `Save` 把整組 assignment 存下來。
+
+## 平台治理模式下會發生什麼？
+
+如果 manager 判定目前是 platform-managed：
+
+- 頁面會改顯示 warning banner
+- tenant 端不會暴露 profile 名稱、provider、model 細節
+- 你也不能在這裡建立、編輯或測試 profiles
+
+這是刻意設計，用來避免把平台層 AI 設定洩漏到租戶端。
+
+## 什麼時候該先來這頁？
+
+- 你要新增一組 provider profile
+- 你要切不同模型做 A/B 或成本控制
+- 你要排查目前品牌到底有哪些可用 profiles
+- 你要讓不同 AI 任務分流到不同 provider
+
+## 常見工作流
+
+### 工作流 A：從零建立品牌可用 profile
+
+1. 在 `Profile Form Panel` 新增 profile
+2. 選 provider、base URL、model、API key
+3. 儲存後用 `Test API` 測試
+4. 驗證成功後再去 `Assignment Section` 指派
+
+### 工作流 B：品牌改跟 organization 共用
+
+1. 在 scope 區塊確認目前是 `brand scope` 還是 `tenant scope`
+2. 若可切換，打開使用 org profiles 的 switch
+3. 回清單確認可見的 profiles 是否符合預期
+4. 再檢查 assignment 是否需要調整
+
+### 工作流 C：同時維護多組 profile
+
+1. 建立多組 profile
+2. 各自測試是否 valid
+3. 在 assignment 裡按任務類型分流
+4. 後續若某組失效，再回清單重測與替換
+
+## 常見問題
+
+### `AI 設定` 和 `API Keys` 我應該先改哪個？
+
+通常先改 `API Keys`，把 profile 建好並確認可用，再回 [AI 設定](/docs/settings/ai) 做品牌層選擇。
+
+### 為什麼有些 profile 看起來不是這個品牌建立的？
+
+如果你目前在 organization / tenant 範圍下運作，清單可能會顯示跨 brand 可用的 profile，頁面會標示來源 brand。
+
+### 不是每個 provider 都能拿來做 embedding 嗎？
+
+不是。`Assignment Section` 會依 AI context 與 provider 能力過濾可選 profile。
+
+### 為什麼我只看到 warning banner，沒有 form / list / assignment？
+
+代表目前是平台治理模式。這時品牌端只能看治理提示，不能直接操作平台層 profiles。
+
+### scope 卡的 switch 為什麼是灰的？
+
+通常代表目前 organization scope 本身就是 `tenant`，或系統還在載入 / 儲存 brand mode。
+
+## 下一步
+
+<Cards>
+  <Card title="AI 設定" href="/docs/settings/ai" />
+  <Card title="整合設定" href="/docs/integrations" />
+  <Card title="設定中心" href="/docs/settings" />
+</Cards>

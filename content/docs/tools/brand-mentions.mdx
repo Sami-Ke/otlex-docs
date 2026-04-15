@@ -1,0 +1,354 @@
+---
+title: 品牌提及追蹤
+description: 對齊 `/brand-mentions` 的實際頁面，說明 header actions、背景工作、即時更新、mentions 與 digests tabs、FAQ 建議卡與批次處理
+---
+
+## 先講定位：這頁看的是外部提及，不是站內 SEO，也不是 AI 曝光
+
+品牌提及追蹤的品牌路由是：
+
+```txt
+/{portalId}/{brandSlug}/brand-mentions
+```
+
+這頁專門看外部網站與 SERP 類來源怎麼提到你的品牌。它的核心不是站內頁面分數，也不是 AI bot crawl，而是：
+
+- 哪些外站提到你的品牌
+- 這些 mention 有沒有附連結
+- 這些 mention 的情緒與處理狀態
+- 團隊最近的提及摘要
+
+<Callout type="info">
+  這頁的資料來源說明 banner 會明確提醒你：品牌提及追蹤看的是 SERP 與外部網站 mentions，不是 [AI Bot Tracking](/docs/ai-tracking) 裡的 GEO Monitoring。
+</Callout>
+
+---
+
+## 頁面一進來會先載入哪些資料？
+
+目前這頁會同時抓兩組資料：
+
+- 最新品牌 mentions，最多 200 筆
+- 品牌 mention digests，最多 20 份
+
+也就是說，這頁不是做無限捲動，而是固定讀一段近期工作資料。
+
+---
+
+## 這頁目前有哪些主要狀態？
+
+### 狀態 A：正常瀏覽
+
+這是最完整的狀態，頁面會顯示：
+
+- header actions
+- 資料來源 banner
+- 4 張 KPI cards
+- trend chart
+- FAQ suggestion card
+- `品牌提及 / 週報摘要` tabs
+
+### 狀態 B：背景工作執行中
+
+當你剛按了：
+
+- `掃描品牌提及`
+- `產生週報`
+
+頁面會進入 busy 狀態，並在上方顯示 progress card。
+
+這個進度區目前不顯示百分比，而是用 indeterminate progress + 文案表示：
+
+- 掃描進行中
+- 週報產生中
+
+同時 header actions 裡的掃描與產生週報按鈕會被 disable，避免重複排工作。
+
+### 狀態 C：空資料或錯誤
+
+這頁會把不同問題分開呈現：
+
+- mentions empty state
+- mentions error banner
+- digests error banner
+- digests empty card
+
+所以「沒有資料」和「資料讀取失敗」在 UI 上不是同一件事。
+
+---
+
+## Header actions 目前有三個主要按鈕
+
+| 按鈕 | 實際作用 |
+| --- | --- |
+| `匯出` | 把目前篩選後的 mentions 匯出成 CSV |
+| `產生週報` | 送出 `BRAND_MENTION_DIGEST` 背景工作 |
+| `掃描品牌提及` | 送出 `BRAND_MENTION_SCAN` 背景工作 |
+
+### `匯出` 匯出的到底是什麼？
+
+它不是匯出全部 mentions，而是匯出「目前 filter 後的 mentions」。
+
+目前 CSV 內容會包含：
+
+- Source
+- URL
+- Sentiment
+- Platform
+- Link
+- Impact
+- Status
+- Discovered
+
+### 掃描與週報完成後會怎麼更新？
+
+這頁除了追 background job 狀態，也有對 mentions 與 digests 建立即時訂閱。所以常見情況下：
+
+- 工作完成後，列表會自動 refresh
+- 不需要你手動整頁重整
+
+---
+
+## 上半部固定區塊怎麼解讀？
+
+### 1. KPI Cards
+
+目前會固定顯示 4 張總覽卡：
+
+- 總提及數
+- 未連結提及數
+- 正面情緒數
+- 負面情緒數
+
+這些卡適合拿來快速掌握方向，但不是最終判斷依據。真正要處理時，還是要往下看來源、snippet、link 與 status。
+
+### 2. Trend Chart
+
+趨勢圖會把 mentions 依 `discovered_at` 的日期分桶，並按情緒堆疊顯示：
+
+- `positive`
+- `neutral`
+- `negative`
+- `mixed`
+
+### 什麼時候看不到趨勢圖？
+
+如果目前只有 0 或 1 個日期點，這張圖就不會出現。
+
+所以沒看到 chart，不一定是故障，也可能只是最近資料還太少。
+
+### 3. FAQ Suggestion Card
+
+如果系統從 mentions 中偵測到問題型敘述，才會顯示 FAQ 建議卡。
+
+這張卡會：
+
+- 列出偵測到的問題
+- 顯示問題數量 badge
+- 提供 CTA 直接跳去 [FAQ Schema](/docs/tools/faq-schema)
+
+實際跳轉時，系統會帶：
+
+```txt
+?source=brand-mentions
+```
+
+也就是說，這張卡不是固定常駐，而是「偵測到可用 FAQ 題材時才出現」。
+
+---
+
+## 主區域目前分成兩個 tabs
+
+### `品牌提及`
+
+這是日常操作主頁，也是預設 tab。
+
+### `週報摘要`
+
+這個 tab 比較偏回顧與管理，不是逐筆處理 mention 的工作區。
+
+目前 tabs 不是用 URL query 控制，而是在頁面內部切換，所以重新進頁時預設還是會回到 `品牌提及`。
+
+---
+
+## Tab 1：品牌提及
+
+### 上方 filters 目前有哪些？
+
+| Filter | 可選值 |
+| --- | --- |
+| 情緒 | `positive`、`negative`、`neutral`、`mixed` |
+| 平台 | `web`、`reddit`、`hackernews`、`quora`、`other` |
+| 狀態 | `new`、`contacted`、`converted`、`dismissed` |
+
+這三個 filter 都是頁面內前端篩選，所以會直接影響：
+
+- 當前清單
+- 匯出內容
+- 全選與批次操作的範圍
+
+### 表格目前會顯示哪些欄位？
+
+桌面版表格欄位包括：
+
+- 勾選框
+- 來源
+- 摘要
+- 情緒
+- 平台
+- 連結狀態
+- 影響力
+- 狀態
+
+### 來源欄位裡會看到什麼？
+
+來源欄不只是一個網域，還會包含：
+
+- `source_domain`
+- `page_title`
+
+而且網域本身是可點擊的外部連結，會直接開原始來源頁。
+
+### `連結` 欄位怎麼看？
+
+這欄會明確標示：
+
+- `已連結`
+- `未連結`
+
+如果你的目標是找外部連結機會，通常優先看 `未連結` mention。
+
+### `影響力` 是什麼？
+
+頁面目前直接顯示 `impact_score` 數值，適合做排序與 triage，但不建議把它當成唯一真相。
+
+### 每筆 mention 的狀態怎麼改？
+
+每列都附一個 status dropdown，可以直接切換：
+
+- `new`
+- `contacted`
+- `converted`
+- `dismissed`
+
+改完後列表會自動刷新。
+
+---
+
+## 批次操作怎麼運作？
+
+只要你勾選至少一筆 mention，頁面就會出現批次操作列。
+
+這一列目前可以做兩件事：
+
+- 把多筆 mention 一次改成某個狀態
+- `取消選取`
+
+### `全選` 的範圍是什麼？
+
+目前全選是針對「目前 filter 後可見的 mentions」，不是整個品牌的全部歷史資料。
+
+這點很重要，因為它會直接影響批量改狀態與 CSV 匯出的一致性。
+
+---
+
+## Tab 2：週報摘要
+
+### 這個 tab 什麼時候最有用？
+
+它更適合：
+
+- 固定週會
+- 管理者回顧
+- 要快速掌握某段期間的 mention 變化
+
+而不是逐筆處理外部提及。
+
+### 每張 digest card 目前會顯示什麼？
+
+每張卡至少會顯示：
+
+- `period_start ~ period_end`
+- 總提及數
+- 正面數
+- 中性數
+- 負面數
+
+這代表 digest card 比較像期間總覽卡，而不是細節列表。
+
+### 什麼時候會看到空狀態？
+
+如果 digests 還是 0 筆，頁面會提示你去點：
+
+```txt
+產生週報
+```
+
+所以沒有 digest 不代表 mentions 沒有資料，只代表還沒生成摘要。
+
+---
+
+## 這頁最常見的三種工作流
+
+### 工作流 A：找未連結 mention
+
+1. 跑一輪品牌提及掃描。
+2. 看 KPI 的未連結提及數。
+3. 在 mentions tab 搭配 filters 縮小範圍。
+4. 優先看 `未連結` mention。
+5. 把需要跟進的項目標成 `contacted`。
+
+### 工作流 B：追蹤品牌口碑
+
+1. 用情緒 filter 看 `negative` 或 `mixed`。
+2. 逐筆閱讀來源與 snippet。
+3. 需要後續處理的改成 `contacted`。
+4. 已有結果的再改成 `converted`。
+
+### 工作流 C：從外部提及反推 FAQ 題材
+
+1. 先看 FAQ suggestion card 有沒有出現。
+2. 檢查系統抓出的問題是否合理。
+3. 直接跳去 [FAQ Schema](/docs/tools/faq-schema)。
+4. 把適合的題目做成 schema 或內容素材。
+
+---
+
+## 和哪些模組搭配最有效？
+
+| 模組 | 怎麼搭配 |
+| --- | --- |
+| [FAQ Schema](/docs/tools/faq-schema) | 把偵測到的常見問題直接轉成 FAQ Schema |
+| [任務管理](/docs/task-management) | 把值得跟進的 mentions 轉成工作 |
+| [AI Bot Tracking](/docs/ai-tracking) | 明確區分外部 mentions 與 AI answer 曝光 |
+| [社群運營](/docs/social-operations) | 需要做口碑回應或延伸內容時串接處理 |
+
+---
+
+## 常見問題
+
+### 點了掃描後沒有立刻看到新資料，正常嗎？
+
+正常。掃描是背景工作，完成後資料才會逐步更新。
+
+### 為什麼我看不到趨勢圖？
+
+通常是因為目前資料只落在單一日期，還不足以畫出多日趨勢。
+
+### FAQ 建議卡一定會出現嗎？
+
+不一定。只有偵測到足夠明確的問題型 mentions 時才會顯示。
+
+### 這頁和 AI Tracking 看起來都像在看品牌被提到，差在哪？
+
+- 品牌提及追蹤：看外站 mention、未連結提及、情緒與跟進狀態
+- AI Tracking：看 AI 回答中的品牌曝光與 prompt 表現
+
+## 下一步
+
+<Cards>
+  <Card title="FAQ Schema" href="/docs/tools/faq-schema" />
+  <Card title="任務管理" href="/docs/task-management" />
+  <Card title="AI Bot Tracking" href="/docs/ai-tracking" />
+  <Card title="社群運營" href="/docs/social-operations" />
+</Cards>

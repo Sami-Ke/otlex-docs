@@ -1,251 +1,244 @@
 ---
 title: 執行第一次 SEO 審查
-description: 學習如何在 Otlex 中執行頁面 SEO 審查，了解審查流程與結果解讀
+description: 對齊目前 SEO Audit 頁面的 Quick Start、Scraping、Audits 與詳細報告流程，帶你跑出第一份可執行建議
 ---
 
-## SEO 審查是什麼？
+## 第一次進 `SEO Audit`，你會看到什麼？
 
-Otlex 的 SEO 審查功能會深度分析你的網頁，從多個維度評估 SEO 健康度，並提供具體可執行的優化建議。
+在目前版本裡，品牌的 `SEO Audit` 頁不是單一表單，而是兩層結構：
 
-### 審查涵蓋的檢測項目
+### 首屏：Quick Start Hub
 
-| 檢測維度 | 檢測內容 |
-|---------|---------|
-| **AEO (AI Engine Optimization)** | 頁面對 AI 搜尋引擎的友善程度，包含結構化資料、問答格式、內容清晰度 |
-| **Technical SEO** | 技術面問題：Meta Tags、Canonical、圖片 Alt、標題層級、頁面速度提示 |
-| **Content** | 內容品質評估：內容深度、可讀性、關鍵字分布、內容獨特性 |
-| **Competitor** | 競品分析：與排名靠前的競品頁面對比，找出差距 |
+第一屏是一個大輸入框，讓你直接貼入網址並開始 audit。這是最快上手的入口。
 
-### 審查類型
+首屏同時還會看到：
 
-Otlex 提供兩種審查模式：
+- 最近 audit 記錄
+- `新增爬取`
+- `重新整理`
 
-| 類型 | 說明 | 適用場景 |
-|-----|------|---------|
-| **單頁審查 (Page Audit)** | 深度分析單一頁面 | 重要頁面優化、新文章發布前檢查 |
-| **整站審查 (Site Audit)** | 批次檢查整個網站 | 定期健檢、全面了解網站 SEO 狀況 |
+### 第二屏：功能 tabs
 
-本文先介紹單頁審查，整站審查請參考 [整站審查](/docs/seo-audit/site-audit)。
+往下滑之後，會進入正式工作區。目前主 tabs 包含：
 
-## 開始第一次審查
-
-### 方式一：從儀表板快速開始
-
-1. 進入品牌的儀表板 (Dashboard)
-2. 在頁面上方找到「快速操作」區塊
-3. 點擊「執行 SEO 審查」
-4. 在彈出視窗中輸入要審查的頁面網址
-5. 點擊「開始審查」
-
-### 方式二：從 SEO 審查頁面
-
-1. 從左側選單進入「AI Search 審查」
-2. 點擊右上角「新增審查」按鈕
-3. 輸入頁面完整網址（包含 `https://`）
-4. 點擊「開始審查」
-
-### 方式三：從內容地圖
-
-1. 進入「內容地圖」
-2. 點擊任一頁面節點
-3. 在側邊面板點擊「執行審查」
+- `Recommendations`
+- `Pages`
+- `Scraping`
+- `Audits`
+- `Cannibalization`
 
 <Callout type="info">
-  **網址格式**：請輸入完整的頁面網址，例如 `https://example.com/blog/my-article`。系統會自動檢測網址有效性。
+  如果你只是想「先看第一份報告」，最短路徑就是在首屏直接貼網址。你不需要先懂全部 tabs。
 </Callout>
 
-## 審查流程
+---
 
-點擊「開始審查」後，Otlex 會執行以下步驟：
+## 第一次審查前，建議先確認這些事
 
-### 階段 1：頁面爬取 (5-15 秒)
+| 檢查項目 | 是否必要 | 說明 |
+| --- | --- | --- |
+| 目標頁面可公開存取 | 必要 | 需要能被審查器抓到內容 |
+| 你貼的是單一頁面 URL | 必要 | Quick Start 是跑單頁 audit，不是整站爬取 |
+| 品牌已經切對 | 必要 | 所有審查都綁在目前品牌下 |
+| 已連 GSC / 已做 scraping | 建議 | 報告與延伸分析會更完整 |
 
-- 發送請求取得頁面 HTML
-- 等待 JavaScript 渲染（如有需要）
-- 擷取完整的 DOM 結構
+---
 
-### 階段 2：結構分析 (10-20 秒)
+## 最短操作流程
 
-- 解析 HTML 結構
-- 提取 Meta Tags、Schema Markup
-- 分析標題層級、內部/外部連結
-- 檢測圖片與多媒體元素
+### 步驟 1：貼入要審查的 URL
 
-### 階段 3：AI 分析 (20-40 秒)
+在 Quick Start Hub 輸入框貼上目標頁面，例如：
 
-- 評估內容品質與深度
-- 分析 AEO 友善程度
-- 與競品頁面進行對比
-- 生成具體優化建議
+```txt
+https://example.com/blog/seo-guide
+```
 
-### 階段 4：生成報告
+如果你少打了 `https://`，目前前端會自動補成 `https://` 再送出。
 
-- 計算各維度分數
-- 整理優化建議清單
-- 標註優先級
-- 完成審查報告
+### 步驟 2：按 `開始審計`
 
-<Callout type="warning">
-  **審查可能失敗的情況**：
-  - 頁面需要登入才能訪問
-  - 頁面有 CAPTCHA 或 Bot 檢測
-  - 伺服器回應過慢或超時
-  - 頁面有嚴重的 JavaScript 錯誤
+系統會建立一筆 audit job。這時通常會發生兩件事：
 
-  系統會自動偵測這些情況並顯示對應的錯誤提示。
-</Callout>
+- 首屏會進入 loading / starting 狀態
+- 之後你可以從 `Audits` 分頁看到這筆 job
 
-## 理解審查結果
+### 步驟 3：進入 audit detail
 
-審查完成後，你會看到一份詳細的報告。
+當 job 完成後，點進去會進入詳細頁，品牌路由會類似：
 
-### SEO 總分
+```txt
+/{portalId}/{brandSlug}/seo-audit/{jobId}
+```
 
-頁面會獲得一個 0-100 分的綜合評分：
+### 步驟 4：先看 `Recommendations`
 
-| 分數範圍 | 評級 | 建議行動 |
-|---------|------|---------|
-| 90-100 | 優秀 | 維持現狀，持續監控 |
-| 70-89 | 良好 | 處理高優先建議 |
-| 50-69 | 待改善 | 優先處理技術問題與內容問題 |
-| 0-49 | 急需優化 | 全面檢視並執行重大改進 |
+詳細頁預設 tab 是 `Recommendations`。這裡是你第一次最該看的地方。
 
-### 四大維度分數
+---
 
-除了總分，還會顯示四個維度的個別分數：
+## audit detail 頁面實際有哪些區塊？
 
-#### AEO 分數
+### Header
 
-評估頁面對 AI 搜尋引擎（如 ChatGPT、Perplexity、Google AI Overview）的友善程度：
+詳細頁頂部目前會顯示：
 
-- 是否有 FAQ Schema
-- 內容是否有清晰的問答結構
-- 資訊是否容易被 AI 引用
-- 是否有明確的實體資訊
+- 頁面 title 或 target URL
+- 建立時間
+- Page Type 與 subtype
+- 是否有 page type override
+- 是否被判斷為 pillar / potential pillar
+- 前一筆 / 下一筆 job 導航
+- `Analyze Page`、`Force Reaudit`、刪除等操作
 
-#### Technical SEO 分數
+### 推薦清單 tab
 
-檢測技術層面的 SEO 問題：
+在 `Recommendations` 內，你可以做的操作其實很多：
 
-- Title Tag 長度與品質
-- Meta Description 是否存在與品質
-- Canonical URL 設定
-- 圖片是否有 Alt 文字
-- 標題層級是否正確（H1 > H2 > H3）
-- 行動裝置友善度提示
+- 篩選 `All / Quick Win / Critical / GEO / UCP / Local`
+- 搜尋建議內容
+- 調整排序
+- 切換欄位顯示（confidence / ETA / source）
+- 多選建議
+- 匯出 HTML / PDF / Image report
+- 進入 recommendation side panel 看細節
 
-#### Content 分數
+### 其他 detail tabs
 
-評估內容本身的品質：
+目前 detail 頁還有：
 
-- 內容深度與字數
-- 可讀性分數
-- 關鍵字使用與分布
-- 內容結構完整性
-- 原創性指標
+- `Completed`
+- `Metrics`
+- `Topics`
+- `Page Info`
+- `Events`
 
-#### Competitor 分數
+如果你第一次只想先採取行動，先把 `Recommendations` 看懂就夠了；其他 tabs 可在第二輪再深入。
 
-與搜尋排名靠前的競品頁面對比：
+---
 
-- 競品有而你沒有的 Schema
-- 內容長度對比
-- 關鍵字涵蓋度對比
-- 結構化程度對比
+## `Recommendations` 頁第一次應該怎麼看？
 
-### 優化建議清單
+### 先看 summary 與 checklist
 
-報告最重要的部分是具體的優化建議，每個建議都包含：
+詳細頁上方會先顯示：
 
-| 欄位 | 說明 |
-|-----|------|
-| 建議標題 | 簡述要做什麼 |
-| 問題說明 | 詳細解釋為什麼這是問題 |
-| 建議做法 | 具體如何修改 |
-| 優先級 | 高/中/低，表示處理的急迫性 |
-| 影響範圍 | 預期對 SEO 的影響程度 |
+- overall score
+- E-E-A-T / UCP / schema 等摘要指標
+- Page SEO Checklist
 
-### 優先級說明
+這讓你快速知道這一頁目前是：
 
-- **🔴 高優先**：嚴重影響 SEO 表現，建議立即處理
-  - 例：缺少 Title Tag、重複內容、Canonical 錯誤
+- 技術面缺很多
+- 內容面缺很多
+- 還是其實分數不差，只差少數高影響問題
 
-- **🟡 中優先**：有明顯改善空間，建議近期處理
-  - 例：Meta Description 過短、缺少 Alt 文字、內容深度不足
+### 再看高優先或 quick win
 
-- **🟢 低優先**：錦上添花，有時間再處理
-  - 例：可以新增的 Schema、進階結構優化
+第一次處理，建議先用篩選器看：
 
-## 執行優化建議
+- `Critical`
+- `Quick Win`
 
-部分建議可能會提供一鍵 AI 輔助功能（以實際頁面顯示為準）：
+因為這兩種最容易幫你決定「先做什麼」。
 
-### AI 輔助功能
+### 最後打開 recommendation side panel
 
-| 功能 | 說明 |
-|-----|------|
-| **生成 Meta Description** | AI 根據頁面內容自動撰寫 Meta Description |
-| **生成圖片 Alt 文字** | AI 分析圖片內容並生成描述性 Alt 文字 |
-| **生成 FAQ Schema** | AI 根據內容生成 FAQ 並輸出 JSON-LD |
+點任一建議後，右邊會打開 side panel，裡面會包含：
 
-若你在建議旁看到「AI 生成」等按鈕，即可直接使用。
+- 問題描述
+- 為什麼重要
+- 可執行步驟
+- 證據 / 指標
+- 可用的 AI action（若該類型支援）
 
-### 手動修改
+---
 
-大部分建議需要你到網站後台或 CMS 手動修改。每個建議都提供了明確的修改方向，你可以：
+## `Scraping` 跟 `Audit` 的差別是什麼？
 
-1. 複製建議內容
-2. 到網站後台進行修改
-3. 修改完成後重新執行審查確認
+這是新手最常搞混的一題。
 
-## 保存與追蹤
+### Audit
 
-### 審查歷史
+- 目標：分析一個特定頁面，產出建議
+- 入口：Quick Start Hub、Audits 分頁、重跑 audit
+- 產物：audit job 與 recommendation list
 
-每次審查結果都會自動保存，你可以：
+### Scraping
 
-- 在「AI Search 審查」頁面查看歷史記錄
-- 比較不同時間的分數變化
-- 追蹤優化進度
+- 目標：幫品牌建立網站頁面資料庫
+- 入口：`新增爬取`、`Scraping` 分頁、scrape side panel
+- 產物：scraping job 與已抓到的頁面集
 
-### 設定定期審查
+### 什麼時候要先做 scraping？
 
-對於重要頁面，建議設定定期自動審查：
+如果你只是要先拿一頁報告，未必要先 scraping。
 
-1. 前往「排程管理（Scheduler）」
-2. 點擊「新增排程」，選擇審查類型與頻率（每日/每週/每月）
-3. 排程會在背景執行；完成後可回到審查列表/排程執行紀錄查看結果
+但如果你接下來還想用：
 
-詳情請參考 [定期審查](/docs/seo-audit/scheduled-audits)。
+- site configuration
+- local coverage
+- content map 深度資料
+- page topics / page info
 
-## 常見問題
+那就很建議儘早啟動 scraping。
 
-### 審查分數會影響實際 Google 排名嗎？
+---
 
-Otlex 分數是內部評估指標，不直接影響 Google 排名。但分數反映的問題確實是影響 SEO 的因素，改善這些問題通常會對排名有正面影響。
+## 如果 audit 失敗，現在該怎麼辦？
 
-### 為什麼同一頁面多次審查分數不同？
+目前 detail 頁對 failed job 有比較明確的處理方式：
 
-可能原因包含：
-- 頁面內容有更新
-- 競品頁面有變化（影響 Competitor 分數）
-- 分析時點差異（例如抓取到的內容版本不同）
+- 會出現失敗 alert
+- 可看到錯誤訊息
+- 有 `Retry Audit` 按鈕
+- 會顯示 retry count 與 retry history
 
-### 審查一個頁面要多久？
+### 常見失敗原因
 
-通常 30 秒到 2 分鐘，取決於：
-- 頁面複雜度
-- 伺服器回應速度
-- 是否需要 JavaScript 渲染
+| 類型 | 常見狀況 |
+| --- | --- |
+| 目標頁不可讀 | 需要登入、被擋、URL 打錯 |
+| 網站回應問題 | timeout、回傳錯誤、內容不完整 |
+| 抓到的 snapshot 品質差 | 導致後續分析不完整 |
+| 背景分析尚未完成 | 需要等 job 再跑一下 |
 
-### 可以審查競品頁面嗎？
+如果你只是第一次測試，先換一個公開、內容完整、可正常開啟的頁面，通常最快。
 
-可以！輸入任何公開網址即可審查，這是分析競品 SEO 策略的好方法。
+---
+
+## 第一次做完 audit 後，建議接著做什麼？
+
+### 路線 A：先修一頁最重要的頁面
+
+適合官網首頁、服務頁、流量最高文章。
+
+### 路線 B：補做 scraping，擴大觀察範圍
+
+適合想看更多站級問題與頁面群體問題的人。
+
+### 路線 C：進到 `Site Configuration`
+
+如果你想先把 `llms.txt`、`robots.txt`、`sitemap.xml`、`favicon` 這些站級設定補齊，可以去 `Recommendations` 內的 `Site Configuration` subtab。
+
+---
+
+## 第一次 audit 之後，你大概會得到什麼價值？
+
+做完第一份報告後，你通常會知道：
+
+- 這個頁面當前的大問題在哪
+- 哪幾項修正最值得先做
+- 這頁屬於什麼 page type
+- 是否需要重抓頁面 / 重跑分析
+- 後續該往單頁優化還是站級設定優化走
+
+這也是 Otlex 最快能讓新使用者「看見價值」的地方。
 
 ## 下一步
 
 <Cards>
+  <Card title="深入版：執行第一次審查" href="/docs/seo-audit/first-audit" />
   <Card title="理解審查建議" href="/docs/seo-audit/understanding-recommendations" />
-  <Card title="設定定期審查" href="/docs/seo-audit/scheduled-audits" />
-  <Card title="整站審查" href="/docs/seo-audit/site-audit" />
+  <Card title="整站設定檢查" href="/docs/seo-audit/site-audit" />
 </Cards>

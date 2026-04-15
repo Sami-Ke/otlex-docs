@@ -1,199 +1,221 @@
 ---
 title: 連接 Google Search Console
-description: 將 Google Search Console 連接到 Otlex，獲取查詢/頁面層級的搜尋效能數據（點擊、曝光、CTR、平均排名）
+description: 對齊目前 Integrations → Analytics → GSC 卡片與 side panel 的實際流程，完成授權、選 site、同步與檢查狀態
 ---
 
-## 為什麼要連接 Google Search Console？
+## GSC 在目前版本裡是怎麼接的？
 
-Google Search Console (GSC) 是 Google 官方提供的網站管理工具，提供網站在 Google 搜尋中的表現數據。連接 GSC 後，Otlex 可以取得以下關鍵數據：
+目前 GSC 整合不是獨立 wizard，而是在品牌設定裡的：
 
-### 可獲取的數據
+```txt
+設定 → Integrations → Analytics → GSC
+```
 
-| 數據類型 | 說明 | 用途 |
-|---------|------|------|
-| 搜尋排名 | 網站在各關鍵字的實際排名位置 | 追蹤排名變化、評估 SEO 成效 |
-| 曝光次數 | 網站在搜尋結果中出現的次數 | 了解關鍵字曝光機會 |
-| 點擊次數 | 使用者從搜尋結果點擊進入的次數 | 分析 CTR、評估標題吸引力 |
-| 點擊率 (CTR) | 點擊次數 / 曝光次數 | 找出 CTR 偏低需優化的頁面 |
-| 搜尋關鍵字 | 使用者用哪些關鍵字找到你 | 發掘新的內容機會 |
-| 平均排名 | 查詢/頁面的平均排名位置 | 追蹤排名變化、評估 SEO 成效 |
+對應的品牌路由會是：
 
-### 未連接 GSC 的限制
+```txt
+/{portalId}/{brandSlug}/settings/integrations
+```
 
-如果不連接 GSC，Otlex 仍可以執行 SEO 審查，但：
+在 `Analytics` 分頁裡，你會看到兩張主要卡片：
 
-- 無法顯示真實的關鍵字排名數據
-- 無法追蹤排名變化趨勢
-- Dashboard 的搜尋表現數據將為空
-- 某些進階分析功能將無法使用
+- `GA4`
+- `GSC`
 
-<Callout type="info">
-  **強烈建議**：即使只是試用 Otlex，也建議連接 GSC。這能讓你體驗完整的功能，並獲得最準確的 SEO 洞察。
-</Callout>
+點開 `GSC` 卡片後，右側會打開一個 side panel，所有 GSC 相關操作都在裡面完成。
 
-## 連接前的準備
+---
 
-### 確認你有 GSC 存取權限
+## 這個 GSC side panel 實際能做哪些事？
 
-1. 前往 [Google Search Console](https://search.google.com/search-console)
-2. 登入你的 Google 帳號
-3. 確認你可以看到要連接的網站資源
+根據目前畫面結構，GSC panel 會包含這些區塊：
 
-### 了解權限需求
+1. **Authorize** 按鈕
+2. **Current Site**：目前已綁定的 GSC site
+3. **Select Site**：載入並選擇你可存取的 site 清單
+4. **Schedule Sync**：手動排一次同步工作
+5. **Disconnect**：中斷整合
+6. **Sync Status**：看最後同步時間、backfill 狀態、錯誤訊息、OAuth scopes
 
-Otlex 只需要 **唯讀權限**，包含：
+也就是說，目前你不只是在這裡「授權」而已，而是授權、選資源、同步、檢查狀態都在同一個 panel 裡完成。
 
-- 查看搜尋成效數據
-- 查看網站資源列表（用於選擇要連接的 siteUrl）
+---
 
-Otlex **不會**也**無法**：
-- 修改網站設定
-- 提交或移除 URL
-- 修改 Sitemap
-- 執行任何寫入操作
+## 連接前要先確認什麼？
 
-## 連接步驟
+| 檢查項目 | 為什麼重要 |
+| --- | --- |
+| 你用的 Google 帳號真的有該網站的 GSC 權限 | 沒權限就載不出 site list |
+| 你知道這個品牌對應哪個 property | 避免接錯網域或 http/https 版本 |
+| 網站已在 GSC 建立 property | 否則授權後仍然沒有可選 site |
 
-### 步驟 1：進入整合設定
+### 建議優先選哪種 property？
 
-1. 登入 Otlex，確認你在正確的品牌
-2. 從左側選單進入「設定」
-3. 點擊「整合」分頁
-4. 找到「Google Search Console」卡片
+如果你同時有：
 
-### 步驟 2：開始授權
+- `sc-domain:example.com`
+- `https://example.com/`
 
-1. 點擊「連接 Google Search Console」按鈕
-2. 系統會開啟 Google 登入視窗
+通常優先選 **網域層級 property**，因為它比較完整，能涵蓋更多版本。
 
-### 步驟 3：Google 帳號授權
+---
 
-1. 選擇擁有 GSC 存取權限的 Google 帳號
-2. 閱讀權限說明
-3. 點擊「允許」授權 Otlex 存取
+## 實際操作流程
 
-<Callout type="warning">
-  請確認選擇的 Google 帳號對該網站有「擁有者」或「完整使用者」權限。「受限使用者」可能無法取得完整數據。
-</Callout>
+### 步驟 1：進入 `Settings → Integrations → Analytics`
 
-### 步驟 4：選擇 GSC 資源
+先確認你已切到正確品牌，再點 `GSC` 那張卡。
 
-授權成功後，你會看到該 Google 帳號下所有可存取的 GSC 資源。選擇對應你品牌網站的資源。
+### 步驟 2：點 `Authorize`
 
-#### 資源類型說明
+目前 panel 內一定會有 `Authorize` 按鈕；點下去後，會開啟 Google OAuth 流程。
 
-| 類型 | 格式範例 | 建議 |
-|-----|---------|------|
-| 網域資源 | `sc-domain:example.com` | ✅ 推薦，包含所有子網域與通訊協定 |
-| 網址前置字元 | `https://example.com/` | 只包含特定版本 |
+目前要求的是唯讀範圍（`webmasters.readonly`），用途是：
 
-<Callout type="info">
-  **如何選擇？** 如果你有「網域資源」，優先選擇它。網域資源會自動涵蓋 `http`/`https`、`www`/非`www` 所有版本的數據。
-</Callout>
+- 讀取可存取的 site 清單
+- 讀取 GSC 查詢 / 頁面資料
 
-### 步驟 5：等待數據同步
+### 步驟 3：載入 site 清單
 
-選擇資源後，Otlex 會開始同步數據：
+授權成功後，panel 內會出現 `Load sites` 類型按鈕，載入你這個帳號可以看到的 GSC sites。
 
-| 同步階段 | 預估時間 | 說明 |
-|---------|---------|------|
-| 首次同步 | 依站點大小而定（通常數分鐘內可看到資料） | 同步近期區間（預設最近 14 天）的查詢/頁面搜尋效能 |
-| 完成後 | 幾分鐘內 | 可在 Dashboard/內容模組看到資料（但 GSC 本身仍有 2–3 天延遲） |
+清單中每個 site 會顯示：
 
-同步期間你可以繼續使用其他功能，完成後系統會發送通知。
+- `siteUrl`
+- 權限等級（如果有）
+- 是否已被選為目前 site
 
-## 數據同步機制
+### 步驟 4：選對 site
 
-連接成功後，你可以在「設定 > 整合」點擊同步按鈕，Otlex 會將同步工作排程到背景任務中執行（通常幾分鐘內完成）。
+點選正確 site 後，該筆資料會被標記為 selected，`Current Site` 區塊也會更新。
 
-<Callout type="info">
-  部分環境/權限可能會啟用「補齊歷史（Backfill）」機制：在背景逐步往更早的日期補資料。實際是否啟用與補齊範圍，以 App 顯示為準。
-</Callout>
+這一步很重要，因為後續：
 
-### 數據延遲說明
+- Content Map 的 GSC 指標
+- 排名 / 查詢相關資料
+- 機會分析
+- 某些 dashboard 指標
 
-GSC 本身的數據有約 2-3 天的延遲（這是 Google 的限制，非 Otlex 造成）。因此：
+都會依照這個選到的 site 來同步。
 
-- 今天是 1/8
-- GSC 最新數據約到 1/5 或 1/6
-- Otlex 會同步到 GSC 有提供的最新日期
+### 步驟 5：手動排一次同步
 
-## 管理 GSC 連接
+選好 site 後，建議立刻按一次 `Schedule Sync`。
 
-### 查看連接狀態
+目前這不是前端直接拉資料，而是把同步工作排到背景去跑。這也是為什麼畫面上會有：
 
-進入「設定」>「整合」，可以看到：
+- `last sync`
+- `backfilling`
+- `backfill completed`
+- `error`
 
-- 連接狀態（已連接/未連接）
-- 連接的 GSC 資源名稱
-- 最後同步時間
-- 同步狀態
+這些狀態欄位。
 
-### 重新授權
+---
 
-如果遇到授權過期或權限問題：
+## 目前畫面會怎麼顯示同步狀態？
 
-1. 進入「設定」>「整合」
-2. 點擊 GSC 卡片上的「重新授權」
-3. 重新完成 Google 授權流程
+### Auto-sync / 手動 sync
 
-### 中斷連接
+GSC panel 內有同步狀態區塊，會顯示這次整合目前是否啟動了背景同步流程。
 
-如需移除 GSC 連接：
+### Backfill 狀態
 
-1. 進入「設定」>「整合」
-2. 點擊 GSC 卡片上的「中斷連接」
-3. 確認中斷
+如果目前環境對 GSC 有啟用歷史補齊，你會看到：
 
-<Callout type="warning">
-  中斷連接後不會再有新數據更新。已同步的歷史數據是否保留，依系統版本與設定而異；若切換到不同 GSC 資源，舊資料可能會被覆蓋。
-</Callout>
+- 進度百分比
+- 往前補資料的起始日期
+- 已同步到哪一天
+
+### Last Sync
+
+你可以直接用這裡判斷資料是不是剛同步過，還是其實已經卡住很久。
+
+### Error
+
+如果 token 失效、site 選錯、背景同步失敗，通常會在這裡看到最後錯誤。
+
+### Scopes
+
+面板底部也會列出當前 OAuth scopes，幫你確認目前授權的是哪種存取範圍。
+
+---
+
+## 接好後，哪些功能最先受益？
+
+### 1. Content Map
+
+當品牌已有爬取資料後，GSC 會補進頁面層級的搜尋訊號。
+
+### 2. Dashboard
+
+品牌儀表板會開始有較可信的搜尋表現與流量相關訊號。
+
+### 3. Ranking / 機會分析
+
+很多「應該先做哪一頁、哪一個主題」的判斷，沒有 GSC 時只能靠內部推估；接上後會更接近真實搜尋表現。
+
+### 4. SEO / Content 流程
+
+當你在做內容規劃或內容優化時，GSC 是目前最重要的搜尋資料來源之一。
+
+---
 
 ## 常見問題
 
-### 我沒有看到我的網站資源？
+### 我授權成功了，但沒有任何 site 可選
 
-可能原因：
-- 使用的 Google 帳號沒有該網站的 GSC 存取權限
-- 網站尚未在 GSC 中驗證
-- 權限等級不足（需要「擁有者」或「完整使用者」）
+通常有三種原因：
 
-解決方式：
-1. 到 [Google Search Console](https://search.google.com/search-console) 確認權限
-2. 如果沒有權限，請聯繫網站管理員新增你的帳號
+1. 這個 Google 帳號沒有對應 property 權限
+2. 該網站根本還沒建立 GSC property
+3. 你登入錯帳號了
 
-### 連接成功但看不到數據？
+### 我選到 site 了，但沒有資料
 
-可能原因：
-- 同步尚未完成（請等待 5-15 分鐘）
-- 網站是新網站，GSC 本身沒有數據
-- 選擇的資源與品牌網址不符
+先分辨兩種情況：
 
-### 數據與 GSC 介面不一致？
+- **同步還沒完成**：等幾分鐘，再看 `last sync` / `error`
+- **GSC 本身沒有新資料**：Google 的資料本來就常有 2–3 天延遲
 
-少量差異是正常的，可能因為：
-- 數據同步時間差
-- 取樣方式不同
-- 過濾條件不同
+### 我換品牌後，看到的 GSC site 不對
 
-如果差異很大，請來信 [support@ethorx.com](mailto:support@ethorx.com) 協助檢查。
+GSC 是品牌層級整合。請先確認你現在真的切到正確品牌，再打開 `GSC` 卡片。
 
-### 可以連接多個 GSC 資源嗎？
+### 我需要重新授權嗎？
 
-每個品牌只能連接一個 GSC 資源。如果你有多個網站，請建立多個品牌。
+如果你看到：
 
-### 授權過期了怎麼辦？
+- site list 載不出來
+- 同步一直失敗
+- last error 顯示權限或 token 問題
 
-Google OAuth 授權可能因為以下原因過期：
-- 超過 6 個月未使用
-- 你在 Google 帳號設定中撤銷了授權
+通常就建議重新按一次 `Authorize`。
 
-只需要到「設定」>「整合」重新授權即可。
+### 中斷連接會怎樣？
+
+目前 panel 有 `Disconnect`。中斷後不會再繼續同步新資料；至於舊資料是否保留，會依你所在環境與資料策略為準。
+
+---
+
+## 操作建議
+
+### 建議 1：先接 GSC，再做內容規劃
+
+因為很多內容優先順序，其實要看真實查詢與頁面表現。
+
+### 建議 2：品牌 domain 與 GSC site 要對齊
+
+如果品牌填的是主站，但你選的是別的子網域 property，後面解讀資料很容易混亂。
+
+### 建議 3：接完後立刻排一次 sync
+
+不要只完成授權就離開。選 site + schedule sync 才算真正接好。
 
 ## 下一步
 
 <Cards>
   <Card title="執行第一次 SEO 審查" href="/docs/getting-started/first-audit" />
-  <Card title="了解排名追蹤功能" href="/docs/ranking" />
-  <Card title="連接 Google Analytics" href="/docs/integrations/google-analytics" />
+  <Card title="Integrations 功能總覽" href="/docs/integrations" />
+  <Card title="入門指南總覽" href="/docs/getting-started" />
 </Cards>

@@ -1,0 +1,206 @@
+---
+title: AI 設定
+description: 對齊 `settings/ai` 的實際 provider 選擇介面，說明平台強制模式、auto 與固定 provider、以及和 API Keys 的真實分工
+---
+
+## 這一頁真正控制的是什麼
+
+`AI Settings` 是品牌層的 provider 選擇頁。它控制的是：
+
+- 目前品牌使用 `auto` 還是固定某個 provider
+- 若固定 provider，要固定到哪一家
+- 切換後品牌預設 AI assignment 要跟哪個有效 profile 對齊
+
+它**不**負責：
+
+- 新增 API key
+- 編輯 provider profile 細節
+- 驗證連線
+- 管理不同 context 的 profile 指派細節
+
+這些都在 [API Keys](/docs/settings/api)。
+
+## 這頁和其他 AI 相關設定怎麼分工
+
+| 頁面 | 主要負責什麼 |
+|------|------|
+| 本頁 `AI 設定` | 決定品牌層目前採用哪種 provider 模式 |
+| [API Keys](/docs/settings/api) | 建 profile、測試連線、管理 assignment |
+| [品牌設定](/docs/settings/brand) 的 AI Strategy | 調整 Topics / 內容生成的策略權重，不是切 provider |
+
+## 實際會遇到的四種頁面狀態
+
+### 狀態 A：載入中
+
+如果 AI profiles 或 provider metadata 還在載入，頁面會先顯示 spinner，不會先給你半套卡片。
+
+### 狀態 B：平台強制治理
+
+若平台層已啟用 `platformEnforced`，這頁只會顯示 alert。
+
+這代表：
+
+- 品牌層不能自行切換 provider
+- 你不會看到 provider 卡片
+- 你不需要懷疑畫面壞掉
+
+<Callout type="warning">
+  如果這頁只剩警示訊息，通常不是權限錯誤，而是平台治理已把 provider 決策收斂到更高層級。
+</Callout>
+
+### 狀態 C：可編輯，但 metadata 還沒回來
+
+若頁面可編輯，但 provider metadata 還在載入，你會先看到 `Auto` 模式卡與 loading card，等 provider 名單回來後再補上各家 provider 卡。
+
+### 狀態 D：完整可編輯
+
+這時才會看到完整的 `AIProviderSettings` 區塊。
+
+## 可編輯狀態下，畫面會分成三段
+
+### 1. Header 區
+
+最上方會先顯示：
+
+- `已可用 provider 數`
+- `平台支援的 provider 總數`
+- `Manage API Keys`
+- `Refresh`
+
+這一列的作用不是切換 provider，而是先幫你確認：
+
+- 現在有幾家 provider 是真的可用
+- 要不要直接跳去管理 API keys
+- 剛改完 profile 後是否要重新同步狀態
+
+### 2. Current Mode 摘要卡
+
+中段會先顯示一張目前模式摘要卡。
+
+#### `auto` 模式
+
+`auto` 代表品牌不鎖定單一 provider，而是讓系統依目前可用設定處理。
+
+#### 固定 provider 模式
+
+固定模式代表品牌偏好某一家 provider，而且系統會嘗試把預設 assignment 對到那家 provider 的有效 profile。
+
+### 3. Provider Selection 清單
+
+最下方才是實際可點選的卡片：
+
+1. `Auto Mode` 卡
+2. 各 provider 卡
+
+每張 provider 卡會顯示：
+
+- provider 名稱與簡介
+- 是否 currently `in use`
+- 狀態 badge
+- profile 數量
+
+## Provider 狀態 badge 怎麼解讀
+
+| 狀態 | 實際意思 |
+|------|------|
+| `Not Configured` | 這家 provider 目前沒有任何 profile |
+| `Not Verified` | 有 profile，但沒有可用的有效 profile |
+| `Enabled` | 至少有一組有效 profile 可用 |
+
+所以這頁不是只顯示品牌偏好，而是把 [API Keys](/docs/settings/api) 裡的 profile 健康度一起帶進來看。
+
+## 點選 provider 時實際會發生什麼
+
+這頁的切換不是只有換 UI 選取框。實際上會做幾件事：
+
+1. 先更新品牌的 `preferred_ai_provider`
+2. 若你選的是固定 provider，系統會嘗試找這家 provider 的第一組有效 profile
+3. 再把 `default` assignment 對到那組 profile
+4. 最後重新 refresh AI profiles 狀態
+
+### 如果選了固定 provider，但沒有有效 profile 呢？
+
+系統會找不到可用 profile，這時 default assignment 可能不會成功對到實際 provider。這種情況下，你通常應該先去 [API Keys](/docs/settings/api) 補 profile 或完成驗證。
+
+## `Manage API Keys` 和 `Refresh` 什麼時候用
+
+### `Manage API Keys`
+
+最適合這些情境：
+
+- provider 顯示 `Not Configured`
+- provider 顯示 `Not Verified`
+- 想新增 / 編輯 model、base URL 或其他 provider 設定
+- 想調整 context assignment
+
+### `Refresh`
+
+最適合這些情境：
+
+- 你剛在 [API Keys](/docs/settings/api) 建完 profile
+- 剛做完驗證
+- 想立刻把最新 provider 健康度同步回這頁
+
+## 什麼時候應該先去 API Keys，而不是停在這頁
+
+以下情況通常不要先卡在 provider 切換：
+
+- 你還沒有任何 profile
+- provider 卡顯示 `Not Configured`
+- provider 卡顯示 `Not Verified`
+- 你要換 model、base URL、extra settings
+- 你要指定 `topics / content / analysis / chatbot / embedding` 等不同 context 的 assignment
+
+## 三條最常見工作流
+
+### 工作流 A：第一次把品牌接上 AI
+
+1. 先到 [API Keys](/docs/settings/api) 建一組 profile
+2. 驗證成功後回本頁
+3. 看 provider 卡是否變成 `Enabled`
+4. 再決定要用 `auto` 還是固定 provider
+
+### 工作流 B：從固定 provider 改回 auto
+
+1. 打開本頁
+2. 選最上方 `Auto Mode`
+3. 等切換完成
+4. 之後品牌層就不再鎖死單一 provider
+
+### 工作流 C：看到 provider 卡，但還是不能安心切
+
+1. 先看 badge 是 `Not Configured` 還是 `Not Verified`
+2. 點 `Manage API Keys`
+3. 補 profile 或完成驗證
+4. 回本頁按 `Refresh`
+5. 確認狀態變成 `Enabled` 再切換
+
+## 常見問題
+
+### 我可以在這頁新增 API key 嗎？
+
+不行。這頁只做 provider 模式選擇；新增與編輯 key 應該去 [API Keys](/docs/settings/api)。
+
+### 這頁會影響文章生成嗎？
+
+會。只要平台沒有強制鎖定，這裡的品牌 provider 模式會影響後續 AI 呼叫的主路徑。
+
+### 為什麼頁面只剩一個 alert？
+
+代表平台已經把 provider 治理提升到平台層，所以品牌自己不能切。
+
+### 為什麼有 provider 卡，但顯示 `Not Configured`？
+
+因為平台支援這家 provider，但你目前沒有任何 profile 屬於它。
+
+### 為什麼選了固定 provider，還是感覺沒完全生效？
+
+通常是因為該 provider 沒有有效 profile，或 assignment 尚未對到可用 profile。先回 [API Keys](/docs/settings/api) 檢查最準。
+
+## 下一步
+
+<Cards>
+  <Card title="API Keys" href="/docs/settings/api" />
+  <Card title="品牌設定" href="/docs/settings/brand" />
+  <Card title="設定中心" href="/docs/settings" />
+</Cards>

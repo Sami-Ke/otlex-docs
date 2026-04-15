@@ -1,0 +1,374 @@
+---
+title: Research Vault
+description: 對齊 `tools/research-vault` 的實際兩大頁籤、Vault Detail Panel、建立 / 匯入 dialog 與論壇挖掘批量工作流
+---
+
+## 先講清楚：Research Vault 是兩條工作流，不是一張素材表
+
+`Research Vault` 目前由兩個主要頁籤組成：
+
+| 頁籤 | 實際用途 |
+| --- | --- |
+| `vault` | 收集、搜尋、整理研究素材，並查看 AI enrich 狀態 |
+| `forum-mining` | 從論壇挖真實問題，再轉成 FAQ 草稿或匯入 Vault |
+
+因此它更像一個「研究中台」：
+
+- 前半段整理你已經有的來源
+- 後半段幫你找到還沒整理進來的使用者問題
+
+<Callout type="info">
+  如果你的目標是直接產出 FAQ Schema，請看 [FAQ Schema 工具](/docs/tools/faq-schema)。Research Vault 更偏向研究、題材整理與前置採集。
+</Callout>
+
+## 路由與 tab 目前怎麼運作？
+
+這頁位於品牌範圍：
+
+```txt
+/{portalId}/{brandSlug}/tools/research-vault
+```
+
+目前 tab 是用 query param 控制：
+
+- 不帶 `tab` 時，預設顯示 `vault`
+- `?tab=forum-mining` 時，顯示論壇挖掘
+
+也就是說：
+
+```txt
+/tools/research-vault
+/tools/research-vault?tab=forum-mining
+```
+
+是這頁最常見的兩種進入方式。
+
+## 頁首在不同 tab 會怎麼變？
+
+`PageHeader` 標題本身固定是 Research Vault，但：
+
+- `vault` tab 會顯示 `新增素材` 與 `批次匯入`
+- `forum-mining` tab 不顯示這兩個按鈕
+
+此外，tabs header 下方的說明文字也會跟著 tab 變化，而不是固定一段描述。
+
+## 什麼時候該用 Research Vault？
+
+### 適合的情境
+
+- 你想把零散的文章、競品頁、討論串、筆記整理成可搜尋研究庫
+- 你想先收題材，再決定要不要進內容生成或 FAQ
+- 你想把論壇真實提問變成 FAQ 候選或研究素材
+- 你想補上 AI 摘要、可信度與重點摘錄
+
+### 不適合拿來做什麼
+
+- 不是社群監聽 / brand monitoring 工具
+- 不是 keyword volume 工具
+- 不是內容發佈中心
+
+## Tab 一：`vault`
+
+### 這個 tab 的主畫面有哪些區塊？
+
+| 區塊 | 用途 |
+| --- | --- |
+| Filters 工具列 | 搜尋、標籤、可信度、排序 |
+| 卡片列表 | 顯示研究素材 |
+| Detail Panel | 查看、編輯、重新分析、刪除 |
+| Create / Batch Import dialogs | 建立單筆素材或一次匯入多個 URL |
+| Delete dialog | 刪除前確認 |
+
+## Vault Filters 現在能做哪些事？
+
+目前 `vault` tab 的 filters 包含：
+
+- 搜尋框
+- 標籤 dropdown
+- 可信度 chips
+- 排序 select
+
+### 可信度 filter 的實際選項
+
+- `all`
+- `high`
+- `medium`
+- `unverified`
+
+### 排序目前的實際選項
+
+- `newest`
+- `oldest`
+- `credibility_desc`
+
+這代表目前不是任意多維排序，而是聚焦在時間與可信度。
+
+## 卡片列表有哪些狀態？
+
+### 狀態 A：載入中
+
+如果素材仍在載入，列表會顯示 loading text。
+
+### 狀態 B：完全沒有素材
+
+如果品牌目前還沒有任何研究素材，會顯示 empty state，並引導你從 `新增素材` 開始。
+
+### 狀態 C：有搜尋條件但沒有符合結果
+
+如果只是目前搜尋或篩選後沒有符合素材，empty state 文案會改成「找不到符合的素材」。
+
+### 狀態 D：正常卡片列表
+
+正常情況下，會用 grid card 方式呈現所有素材。
+
+## 每張素材卡背後還有 enrich 狀態
+
+目前卡片除了顯示素材本身資料，也會參考：
+
+- `useVaultEnrichStatus`
+- `ai_summary`
+- `url` 是否存在
+
+綜合判斷 enrich badge。
+
+大致可理解為：
+
+- 有 AI 摘要通常代表已完成 enrich
+- 有 URL 但還沒分析過，通常偏 `pending`
+- 背景工作進行中時會顯示 `analyzing`
+- 失敗時會顯示 `failed`
+
+## 點卡後會打開什麼？
+
+點卡後會開啟 **Vault Detail Panel**。  
+這個 panel 是目前 `vault` tab 的核心操作區。
+
+### Detail Panel 的幾個重要特性
+
+- 使用 side panel 呈現
+- `mode="nonmodal"`
+- `backdrop="none"`
+
+也就是說，它不像全屏阻斷式 dialog，而是更接近並排整理工作流。
+
+## Detail Panel 預設檢視模式會顯示什麼？
+
+當你還沒切到編輯模式時，panel 會顯示：
+
+- enrich badge
+- credibility badge 與百分比
+- AI summary 或原始 summary
+- key takeaways
+- tags
+- source URL
+- source type
+- created date
+
+### AI summary 和原始 summary 的關係
+
+如果素材已有 `ai_summary`，panel 會優先顯示 AI summary。  
+只有沒有 AI summary 時，才回退到原始 summary。
+
+## Detail Panel 目前有哪些動作？
+
+### `編輯`
+
+會把 panel 切到編輯模式，欄位包含：
+
+- title
+- url
+- summary
+- tags
+
+### `重新分析`
+
+只有在素材具備條件時才會出現。  
+目前常見條件是：
+
+- 有 URL
+- enrich 狀態為 `pending`
+- 或 `failed`
+- 或還沒有 `ai_summary`
+
+### `刪除`
+
+點擊後不會直接刪，而是再打開 delete confirm dialog。
+
+## 編輯模式和查看模式的差別
+
+切到編輯模式後，panel 標題會改成「編輯素材」，並顯示：
+
+- `Save`
+- `Cancel`
+
+不是 inline 編輯，也不是另外開新頁，而是在同一個 panel 內切模式。
+
+## `新增素材` dialog 目前能做什麼？
+
+`VaultCreateDialog` 目前是單筆建立流程，欄位包括：
+
+- 標題，必填
+- URL，選填
+- 摘要，選填
+- tags，逗號分隔
+
+### 一個重要細節
+
+如果有填 URL，系統會把它當成後續可自動擷取 / 分析的來源。  
+如果只有標題與摘要，也可以建立，但之後就不一定適用重新分析流程。
+
+## `批次匯入` dialog 目前怎麼運作？
+
+這個 dialog 目前以**每行一個 URL**為基礎。
+
+### 它會先做什麼？
+
+- 解析輸入內容
+- 驗證哪些 URL 是 `http` / `https`
+- 顯示 valid / invalid 計數
+
+### 什麼時候可以送出？
+
+只有在至少有一個有效 URL 時，匯入按鈕才會可按。
+
+因此它不是盲目整批送出，而是先做基本格式驗證。
+
+## Tab 二：`forum-mining`
+
+這個 tab 的目標不是整理既有素材，而是直接從論壇採集真實問題。
+
+### 上方 Setup Card 有哪些欄位？
+
+- 關鍵字輸入
+- locale
+- Reddit 開關
+- Hacker News 開關
+- Quora 開關
+- `Mine` 按鈕
+
+### 如果三個平台都沒勾選會怎樣？
+
+目前系統會自動 fallback 到 Reddit。  
+這不是文件上的假設，而是實作上的保底行為，避免送出空平台組合。
+
+## 挖掘後畫面會怎麼變？
+
+### 1. Summary Card
+
+會顯示 active job 或最後完成 job 的摘要，例如：
+
+- 是否仍在挖掘
+- keywords
+- platforms
+- locale
+- 新問題數
+- 去重略過數
+- 解析失敗數
+- cluster 數量
+
+### 2. Filters Bar
+
+只要目前已有 sources，就會出現：
+
+- status filter
+- platform filter
+- topic filter
+- sort
+- export CSV
+
+### 3. Batch Bar
+
+只要有選到多筆 source，就可以：
+
+- Create Draft
+- Import to Vault
+- Adopt
+- Pin
+- Dismiss
+- Clear
+
+## Forum Mining 的結果表有哪些欄位？
+
+每筆 source 目前至少會帶出：
+
+- question
+- platform
+- locale
+- relevance
+- upvotes
+- reply count
+- cluster key / counts
+- status
+- notes
+- source URL
+
+### 單筆還能做什麼？
+
+除了批量操作外，單筆也能：
+
+- 改 status
+- 編輯 note
+
+note 不是直接在表格 inline 改，而是透過 `ForumMiningNoteDialog`。
+
+## Create Draft 和 Import to Vault 的差別
+
+### `Create Draft`
+
+會把選中的論壇問題整理成 FAQ draft。  
+成功後目前會直接導向：
+
+```txt
+../saved-faqs/{faqId}
+```
+
+### `Import to Vault`
+
+會把選中的論壇問題直接寫進 Research Vault，變成後續可再整理的素材。
+
+如果你的目標還不是立即做 FAQ，而是先收研究素材，通常用這條比較合適。
+
+## 建議工作流
+
+### 工作流 A：先建立研究庫
+
+1. 在 `vault` tab 單筆新增或批次匯入 URL
+2. 用 filters 整理
+3. 打開 detail panel 看摘要與可信度
+4. 對待分析或失敗項目再跑 enrich
+
+### 工作流 B：從論壇問題做 FAQ
+
+1. 切到 `forum-mining`
+2. 設定 keywords / locale / platforms
+3. 挖掘後篩出值得保留的問題
+4. 直接 `Create Draft`
+5. 再去 FAQ 流程補完
+
+### 工作流 C：從論壇收題材回研究庫
+
+1. 在 `forum-mining` 勾選一批結果
+2. `Import to Vault`
+3. 回 `vault` 用 tags / credibility 重新整理
+
+## 常見問題
+
+### 為什麼 `vault` tab 沒有任何動作按鈕？
+
+如果你目前在 `forum-mining`，頁首不會顯示 `新增素材` 與 `批次匯入`。這兩個按鈕只會出現在 `vault` tab。
+
+### 為什麼有些素材不能 `重新分析`？
+
+通常是因為該素材沒有 URL，或目前狀態不符合重新 enrich 的條件。
+
+### 為什麼我切到 `forum-mining` 後 detail panel 被關掉？
+
+這是目前頁面邏輯的一部分。當你離開 `vault` tab，detail panel 會自動關閉並清掉選中的素材。
+
+## 下一步
+
+<Cards>
+  <Card title="FAQ Schema 工具" href="/docs/tools/faq-schema" />
+  <Card title="Opportunities" href="/docs/opportunities" />
+  <Card title="AI 內容生成" href="/docs/ai-content" />
+</Cards>
