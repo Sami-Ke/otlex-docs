@@ -1,0 +1,98 @@
+---
+title: Referral SDK
+description: 在你的網站埋一支輕量 JS，追蹤從 ChatGPT、Perplexity、Claude 等 AI 平台帶來訪客的停留、跳出、國家與自訂轉換事件
+---
+
+## 為什麼需要 Referral SDK
+
+AI Bot Tracking 既有的 **Referrer Clicks** 已能告訴你「**有多少人從 AI 點過來**」，但回答不了：
+
+- 這些人來了之後 **停多久**？
+- 是不是看完一頁就跳走（**bounce**）？
+- **哪一國** 的人最被 AI 推薦過來？
+- 從 AI 來的訪客，最後 **真的有買 / 註冊** 嗎？
+
+Referral SDK 補上這層 — 把 AI 帶來的流量串到實際的 ROI。
+
+<Callout type="info">
+  Referral SDK 與 Referrer Clicks **互補**。Referrer Clicks 是日聚合（適合看趨勢），Referral SDK 是 session 粒度（適合算 ROI）。兩者都會持續寫入。
+</Callout>
+
+## 安裝
+
+到 **設定 → AI Bot Tracking → Referral SDK** Tab，複製對應你 brand 的 snippet：
+
+```html
+<script
+  src="https://otlex.io/sdk.js"
+  data-brand-id="<你的 brand UUID>"
+  data-api-key="<你的 Tracking API Key>"
+  data-endpoint="https://<project>.supabase.co/functions/v1/track-ai-bot"
+  async
+></script>
+```
+
+把它貼到網站的 `<head>`，建議用 `async` 載入，不會阻擋頁面渲染。
+
+<Callout type="warn">
+  必須先在「步驟 1」生成 Tracking API Key，否則 SDK 不會 work。
+</Callout>
+
+## 自訂轉換事件（強烈建議）
+
+零配置就有停留、跳出、國家。但要看到「轉換」，需要在你網站的關鍵動作後呼叫 `window.otlex.track()`：
+
+```js
+// 註冊成功
+window.otlex?.track('signup');
+
+// 購買成功（含金額）
+window.otlex?.track('purchase', { value: 1499, meta: { plan: 'pro' } });
+
+// CTA 點擊
+window.otlex?.track('cta_click', { meta: { cta: 'pricing-hero' } });
+```
+
+支援欄位：
+- `eventName`（必填）：英文短名稱，最多 64 字
+- `value`（可選）：數字，例如訂單金額
+- `meta`（可選）：任何附加資料（會以 JSON 存起）
+
+## 隱私
+
+| 項目 | 做法 |
+|------|------|
+| Cookie | **不存任何 cookie** |
+| 明文 IP | **不上傳**，國家碼由 Cloudflare `cf-ipcountry` header 取 |
+| 訪客識別 | `visitor_hash` = FNV-1a(UA + 時區 + 螢幕 + 日期)，每天滾動 |
+| Session ID | 存於 `sessionStorage`，瀏覽器 tab 關閉即消失 |
+| Opt-out | 在 `<html data-no-track>` 加屬性即禁用 SDK |
+
+GDPR / CCPA 友善 — 不存個資、不追蹤跨 session。
+
+## 在哪裡看資料
+
+進到 **AI Tracking → AI 訪客行為**（Referral Sessions）Tab，會看到：
+
+- **KPI 卡**：總 sessions / 平均停留 / 跳出率 / 轉換次數
+- **平台分布**：按 ChatGPT / Perplexity / Claude 等分組的指標
+- **Top 國家**：哪些國家的 AI 用戶最常來
+- **最近 Sessions**：最後 30 筆的明細（著陸頁 / 國家 / 停留 / 開始時間）
+
+## 故障排除
+
+**Q: 貼了 snippet 但後台看不到 sessions？**
+- 確認 referrer 真的是 AI 平台（從 chatgpt.com 點過去測試）
+- F12 console 跑 `window.otlex.getSession()` 看是否有 platform
+- 確認 `data-endpoint` 對應的 Supabase 環境正確
+
+**Q: 被 uBlock / AdBlock 擋了？**
+- SDK 不靠 cookie / pixel，被擋的機率低；若真被擋，sendBeacon 會 fallback 到 fetch keepalive。
+- 客戶網站若有 CSP，需把 `https://otlex.io` 與你的 Supabase domain 加入 `script-src` / `connect-src`。
+
+**Q: 為什麼有些 session 沒有 `is_bounce`？**
+- session 還沒結束（瀏覽器還沒關 tab / 切換 tab）。`visibilitychange (hidden)` 或 `pagehide` 觸發後才會結算。
+
+## 對應規格
+
+`docs/1_Strategy_and_Design/plans/AEO_GEO_GAP_CLOSURE_SPEC.md` §6.8（GEO-P1-22 ART Pro）。
