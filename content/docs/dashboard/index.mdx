@@ -5,11 +5,15 @@ description: 對齊 `dashboard` 實際分頁與卡片結構，說清楚總覽、
 
 ## 這頁是什麼？先講清楚定位
 
-`Dashboard` 是 Otlex 的品牌營運首頁。它不是單純把所有數據塞在一起，而是把「**這週要先處理什麼**」濃縮成幾個可直接行動的模組。
+`Dashboard` 是 Otlex 的品牌數據總覽頁，不是單純把所有數據塞在一起，而是把「**這週要先處理什麼**」濃縮成幾個可直接行動的模組。
+
+<Callout type="info">
+  登入後系統預設會先進入 **AI 助理對話**（`/agent`，簡化模式首頁），Dashboard 不是登入後的預設落點。你可以從側欄的「儀表板」項目隨時進來查看數據；若切回完整版介面，Dashboard 仍是主要的營運總覽頁。
+</Callout>
 
 你可以把它理解成：
 
-- **總覽首頁**：先看流量、搜尋、異常、機會
+- **數據總覽**：先看流量、搜尋、異常、機會
 - **內容決策頁**：找出哪種內容值得加碼、哪種需要補強
 - **頁面類型總表**：從 page type 與 schema coverage 看網站結構是否健康
 
@@ -29,7 +33,7 @@ description: 對齊 `dashboard` 實際分頁與卡片結構，說清楚總覽、
 
 | 入口 | 實際作用 |
 |------|------|
-| `/dashboard` | **Overview**，品牌總覽首頁 |
+| `/dashboard` | **Overview**，品牌數據總覽 |
 | `/dashboard?tab=content-insights` | **Content Insights**，內容洞察 |
 | `/dashboard?tab=page-type-analysis` | **Page Type Analysis**，頁面類型與 Schema 覆蓋 |
 | `AI Tracking` 頁籤（若功能有開） | 會直接導去 `/ai-tracking`，不是在 Dashboard 內嵌一個新 tab 內容 |
