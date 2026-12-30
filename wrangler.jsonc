@@ -1,13 +1,13 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "otlex-docs",
-  "main": ".open-next/worker.js",
+  // 整站暫時 302 到 https://otlex.io/。要恢復說明網站，把 main 改回
+  // ".open-next/worker.js"，並加回：
+  // "assets": { "directory": ".open-next/assets", "binding": "ASSETS" }
+  // （assets 必須拿掉，否則靜態檔會繞過轉址直接回應。）
+  "main": "worker/redirect.js",
   "compatibility_date": "2024-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  "assets": {
-    "directory": ".open-next/assets",
-    "binding": "ASSETS"
-  },
   "workers_dev": true,
   "r2_buckets": [{ "binding": "DOCS_IMAGES", "bucket_name": "otlex-docs-images" }],
   "routes": [{ "pattern": "docs.otlex.io/*", "zone_name": "otlex.io" }]
